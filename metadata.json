@@ -1,0 +1,6 @@
+{
+  "name": "ExpertOption — منصة التداول الذكي",
+  "description": "منصة تداول خيارات سريعة وأسهم وعملات بتجربة عربية متكاملة، حساب تجريبي وحقيقي، تداول اجتماعي، ونظام إيداع وسحب متكامل.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
