@@ -3,7 +3,6 @@ import dotenv from 'dotenv';
 import express, { Request, Response, NextFunction } from 'express';
 import fs from 'fs';
 import path from 'path';
-import { createServer as createViteServer } from 'vite';
 import { INITIAL_ASSETS, PAYMENT_METHODS } from './src/data/assets';
 import { convertCurrency, CURRENCY_META } from './src/lib/currency';
 import type {
@@ -21,7 +20,10 @@ import type {
 dotenv.config();
 
 const PORT = 3000;
-const DATA_DIR = path.resolve(process.cwd(), '.data');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const DATA_DIR = IS_VERCEL
+  ? path.join('/tmp', 'bull-trading-data')
+  : path.resolve(process.cwd(), '.data');
 const STORE_FILE = path.join(DATA_DIR, 'store.json');
 const SESSION_SECRET =
   process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16
@@ -318,7 +320,7 @@ function settleExpiredTradesForUser(uid: string): boolean {
   return changed;
 }
 
-setInterval(() => {
+function stepMarketPrices(): void {
   const now = Date.now();
   const updates: Record<string, number> = {};
 
@@ -364,7 +366,11 @@ setInterval(() => {
     prices: updates,
     onlineTraders: onlineTradersCount,
   });
-}, 600);
+}
+
+if (!IS_VERCEL) {
+  setInterval(stepMarketPrices, 600);
+}
 
 // ---------- Express App Setup ----------
 const app = express();
@@ -463,6 +469,9 @@ app.get('/api/config/cash-wallet', (_req, res) => {
 });
 
 app.get('/api/market/snapshot', (req, res) => {
+  if (IS_VERCEL) {
+    stepMarketPrices();
+  }
   const assetId = typeof req.query.assetId === 'string' ? req.query.assetId : 'eur-usd';
   const pricesObj: Record<string, number> = {};
   for (const [id, p] of currentPrices.entries()) {
@@ -481,6 +490,24 @@ app.get('/api/market/stream', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
   res.flushHeaders();
+
+  if (IS_VERCEL) {
+    stepMarketPrices();
+    const pricesObj: Record<string, number> = {};
+    for (const [id, p] of currentPrices.entries()) {
+      pricesObj[id] = p;
+    }
+    res.write(
+      `data: ${JSON.stringify({
+        type: 'tick',
+        time: Date.now(),
+        prices: pricesObj,
+        onlineTraders: onlineTradersCount,
+      })}\n\n`
+    );
+    res.end();
+    return;
+  }
 
   sseClients.add(res);
   req.on('close', () => {
@@ -1543,6 +1570,7 @@ async function startServer(): Promise<void> {
   });
 
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'mpa',
@@ -1577,4 +1605,8 @@ async function startServer(): Promise<void> {
   });
 }
 
-startServer();
+if (!IS_VERCEL) {
+  void startServer();
+}
+
+export default app;
