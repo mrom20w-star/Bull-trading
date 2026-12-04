@@ -9,7 +9,7 @@ import { RightPanelDrawer } from './components/RightPanelDrawer';
 import { SideMenuDrawer } from './components/SideMenuDrawer';
 import { SplashLoader } from './components/SplashLoader';
 import { TradeControls } from './components/TradeControls';
-import { TradingChart } from './components/TradingChart';
+import { SettledPopup, TradingChart } from './components/TradingChart';
 import { INITIAL_ASSETS } from './data/assets';
 import { apiRequest, setAuthToken } from './lib/api';
 import { convertCurrency, CURRENCY_META, formatMoney, formatShortMoney } from './lib/currency';
@@ -60,10 +60,13 @@ export default function App() {
   const [onlineTraders, setOnlineTraders] = useState<number>(5341);
   const [chartType, setChartType] = useState<ChartType>('area');
 
-  // Trade Controls State
-  const [durationSec, setDurationSec] = useState<number>(30);
+  // Trade Controls & Visual Signal State
+  const [durationSec, setDurationSec] = useState<number>(5);
   const [tradeAmount, setTradeAmount] = useState<number>(50);
   const [isSubmittingTrade, setIsSubmittingTrade] = useState<boolean>(false);
+  const [showSignals, setShowSignals] = useState<boolean>(true);
+  const [settledPopups, setSettledPopups] = useState<SettledPopup[]>([]);
+  const [showFirstTradeModal, setShowFirstTradeModal] = useState<boolean>(false);
 
   // Modals & Drawers
   const [menuOpen, setMenuOpen] = useState(false);
@@ -148,7 +151,15 @@ export default function App() {
       .catch(() => {});
   }, [activeAsset.id]);
 
-  // 3. Subscribe to SSE live price & admin approval stream
+  const pushSettledPopup = useCallback((popup: SettledPopup) => {
+    setSettledPopups((prev) => [...prev, popup]);
+    setTimeout(() => {
+      setSettledPopups((curr) => curr.filter((p) => p.id !== popup.id));
+    }, 3800);
+  }, []);
+
+  // 3. Subscribe to SSE live price & admin approval stream, with polling fallback for serverless
+  const lastTickAtRef = useRef<number>(0);
   useEffect(() => {
     const es = new EventSource('/api/market/stream');
     es.onmessage = (evt) => {
@@ -187,6 +198,7 @@ export default function App() {
         }
 
         if (data.prices && typeof data.time === 'number') {
+          lastTickAtRef.current = Date.now();
           const tickTime = data.time;
           const tickPrices = data.prices;
           setLivePrices((prev) => ({ ...prev, ...tickPrices }));
@@ -210,8 +222,39 @@ export default function App() {
         // ignore malformed stream frame
       }
     };
-    return () => es.close();
-  }, [showToast]);
+
+    const pollTimer = setInterval(() => {
+      if (Date.now() - lastTickAtRef.current < 1500) return;
+      apiRequest<{
+        time: number;
+        onlineTraders: number;
+        prices: Record<string, number>;
+      }>(`/api/market/snapshot?assetId=${encodeURIComponent(activeAsset.id)}`)
+        .then((snap) => {
+          lastTickAtRef.current = Date.now();
+          setLivePrices((prev) => ({ ...prev, ...snap.prices }));
+          setOnlineTraders(snap.onlineTraders);
+          setHistoryByAsset((prev) => {
+            const updated: Record<string, TickPoint[]> = { ...prev };
+            for (const [aid, price] of Object.entries(snap.prices)) {
+              const arr = updated[aid];
+              if (arr) {
+                const nextArr = [...arr, { time: snap.time, price }];
+                if (nextArr.length > 360) nextArr.shift();
+                updated[aid] = nextArr;
+              }
+            }
+            return updated;
+          });
+        })
+        .catch(() => {});
+    }, 1200);
+
+    return () => {
+      es.close();
+      clearInterval(pollTimer);
+    };
+  }, [showToast, activeAsset.id]);
 
   // 4. Settle open trades
   const settledIdsRef = useRef<Set<string>>(new Set());
@@ -236,13 +279,42 @@ export default function App() {
               settledIdsRef.current.add(exp.id);
               const updated = res.trades.find((t) => t.id === exp.id);
               const cur = updated?.currency || res.user.accountCurrency;
+              const exitP = updated?.exitPrice ?? livePrices[exp.assetId] ?? exp.entryPrice;
               if (updated?.status === 'won') {
                 playTradeSound('win', settings.soundEnabled);
-                showToast(`صفقة رابحة! +${formatMoney(updated.profit, cur)}`, 'success');
+                pushSettledPopup({
+                  id: updated.id,
+                  profit: updated.profit,
+                  amount: updated.amount,
+                  currency: cur,
+                  exitPrice: exitP,
+                  exitTime: Date.now(),
+                  isWin: true,
+                });
+                showToast(`صفقة رابحة! +${formatMoney(updated.amount + updated.profit, cur)}`, 'success');
               } else if (updated?.status === 'lost') {
                 playTradeSound('loss', settings.soundEnabled);
+                pushSettledPopup({
+                  id: updated.id,
+                  profit: -updated.amount,
+                  amount: updated.amount,
+                  currency: cur,
+                  exitPrice: exitP,
+                  exitTime: Date.now(),
+                  isWin: false,
+                });
                 showToast(`انتهت الصفقة بخسارة -${formatMoney(updated.amount, cur)}`, 'error');
               } else if (updated?.status === 'tie') {
+                pushSettledPopup({
+                  id: updated.id,
+                  profit: 0,
+                  amount: updated.amount,
+                  currency: cur,
+                  exitPrice: exitP,
+                  exitTime: Date.now(),
+                  isWin: false,
+                  isTie: true,
+                });
                 showToast('انتهت الصفقة بالتعادل — تم استرداد المبلغ', 'info');
               }
             }
@@ -262,14 +334,42 @@ export default function App() {
               settledIdsRef.current.add(tr.id);
               if (isTie) {
                 setGuestDemoBalance((b) => Number((b + tr.amount).toFixed(2)));
+                pushSettledPopup({
+                  id: tr.id,
+                  profit: 0,
+                  amount: tr.amount,
+                  currency: cur,
+                  exitPrice,
+                  exitTime: Date.now(),
+                  isWin: false,
+                  isTie: true,
+                });
                 showToast('انتهت الصفقة بالتعادل — تم استرداد المبلغ', 'info');
               } else if (isWin) {
                 const netProfit = Number(((tr.amount * tr.payoutPct) / 100).toFixed(2));
                 setGuestDemoBalance((b) => Number((b + tr.amount + netProfit).toFixed(2)));
                 playTradeSound('win', settings.soundEnabled);
-                showToast(`صفقة رابحة! +${formatMoney(netProfit, cur)}`, 'success');
+                pushSettledPopup({
+                  id: tr.id,
+                  profit: netProfit,
+                  amount: tr.amount,
+                  currency: cur,
+                  exitPrice,
+                  exitTime: Date.now(),
+                  isWin: true,
+                });
+                showToast(`صفقة رابحة! +${formatMoney(tr.amount + netProfit, cur)}`, 'success');
               } else {
                 playTradeSound('loss', settings.soundEnabled);
+                pushSettledPopup({
+                  id: tr.id,
+                  profit: -tr.amount,
+                  amount: tr.amount,
+                  currency: cur,
+                  exitPrice,
+                  exitTime: Date.now(),
+                  isWin: false,
+                });
                 showToast(`انتهت الصفقة بخسارة -${formatMoney(tr.amount, cur)}`, 'error');
               }
             }
@@ -287,10 +387,10 @@ export default function App() {
           })
         );
       }
-    }, 500);
+    }, 450);
 
     return () => clearInterval(timer);
-  }, [trades, user, livePrices, settings.soundEnabled, guestCurrency, showToast]);
+  }, [trades, user, livePrices, settings.soundEnabled, guestCurrency, showToast, pushSettledPopup]);
 
   const handleExecuteTrade = async (direction: Direction) => {
     if (!activeAsset.isActive) {
@@ -371,6 +471,14 @@ export default function App() {
       }
 
       playTradeSound('open', settings.soundEnabled);
+      try {
+        if (!window.localStorage.getItem('bull_first_trade_shown')) {
+          window.localStorage.setItem('bull_first_trade_shown', '1');
+          setShowFirstTradeModal(true);
+        }
+      } catch {
+        // ignore storage errors
+      }
       showToast(
         `تم فتح صفقة ${direction === 'call' ? 'شراء' : 'بيع'} بقيمة ${formatShortMoney(
           tradeAmount,
@@ -479,7 +587,7 @@ export default function App() {
   );
 
   return (
-    <div className="h-dvh w-screen bg-[#192332] text-white flex overflow-hidden">
+    <div className="h-dvh w-screen bg-[#181316] text-white flex overflow-hidden">
       {showSplash && <SplashLoader onFinish={() => setShowSplash(false)} />}
 
       {/* Main Trading Terminal Column */}
@@ -522,10 +630,15 @@ export default function App() {
             asset={activeAsset}
             history={activeHistory}
             openTrades={trades.filter((t) => t.status === 'open')}
+            settledPopups={settledPopups}
             durationSec={durationSec}
+            tradeAmount={tradeAmount}
+            currency={accountCurrency}
             showSocialAvatars={settings.showSocialAvatars}
+            showSignals={showSignals}
             chartType={chartType}
             onChangeChartType={setChartType}
+            onToggleSignals={() => setShowSignals((s) => !s)}
             onOpenSidePanel={() => setRightPanelOpen(true)}
             sidePanelOpen={rightPanelOpen}
           />
@@ -533,12 +646,12 @@ export default function App() {
           {/* Floating Toast Feedback */}
           {toast && (
             <div
-              className={`absolute top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl text-xs font-bold shadow-xl border backdrop-blur-md transition-all max-w-[92vw] text-center ${
+              className={`absolute top-12 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl text-xs font-bold shadow-xl border backdrop-blur-md transition-all max-w-[92vw] text-center ${
                 toast.tone === 'success'
                   ? 'bg-emerald-600/90 border-emerald-400/40 text-white'
                   : toast.tone === 'error'
                   ? 'bg-rose-600/90 border-rose-400/40 text-white'
-                  : 'bg-[#223045]/95 border-blue-400/30 text-white'
+                  : 'bg-[#271D22]/95 border-red-400/30 text-white'
               }`}
             >
               {toast.message}
@@ -570,6 +683,7 @@ export default function App() {
           activeAsset={activeAsset}
           onlineTraders={onlineTraders}
           livePrices={livePrices}
+          historyByAsset={historyByAsset}
           onSelectAsset={(asset) => setActiveAsset(asset)}
         />
       </aside>
@@ -583,6 +697,7 @@ export default function App() {
         activeAsset={activeAsset}
         onlineTraders={onlineTraders}
         livePrices={livePrices}
+        historyByAsset={historyByAsset}
         onSelectAsset={(asset) => setActiveAsset(asset)}
       />
 
@@ -742,6 +857,30 @@ export default function App() {
         onUpdateSettings={handleUpdateSettings}
         onChangeCurrency={handleChangeCurrency}
       />
+
+      {/* First Trade Congratulations Modal (matching video 00:14) */}
+      {showFirstTradeModal && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-3xl bg-[#21191D] border border-white/10 p-6 text-center shadow-2xl space-y-4">
+            <div className="w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center mx-auto text-3xl">
+              🎉
+            </div>
+            <h3 className="text-lg font-extrabold text-white">
+              تهانينا! لقد فتحت أول صفقة لك معنا.
+            </h3>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              قم بإدارة صفقاتك في أي وقت في قسم أحدث الصفقات.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowFirstTradeModal(false)}
+              className="w-full h-11 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-extrabold text-sm cursor-pointer shadow-lg shadow-red-600/20"
+            >
+              رائع 🎉
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

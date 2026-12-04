@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Minus, Plus, TrendingDown, TrendingUp } from 'lucide-react';
 import { CURRENCY_META, formatShortMoney } from '../lib/currency';
 import type { AccountCurrency, Direction } from '../types';
@@ -15,12 +15,12 @@ interface TradeControlsProps {
 }
 
 const DURATION_PRESETS = [
+  { label: '00:00:05', sec: 5 },
+  { label: '00:00:10', sec: 10 },
   { label: '00:00:15', sec: 15 },
   { label: '00:00:30', sec: 30 },
   { label: '00:01:00', sec: 60 },
-  { label: '00:03:00', sec: 180 },
   { label: '00:05:00', sec: 300 },
-  { label: '00:15:00', sec: 900 },
 ];
 
 function formatDuration(sec: number): string {
@@ -41,11 +41,23 @@ export const TradeControls: React.FC<TradeControlsProps> = ({
   onExecuteTrade,
 }) => {
   const [openPicker, setOpenPicker] = useState<'duration' | 'amount' | null>(null);
+  const [customAmountInput, setCustomAmountInput] = useState<string>(String(amount));
   const meta = CURRENCY_META[currency];
 
+  useEffect(() => {
+    setCustomAmountInput(String(amount));
+  }, [amount]);
+
   const stepDuration = (delta: number) => {
-    const step = durationSec < 60 ? 15 : 60;
-    onChangeDuration(Math.max(15, Math.min(3600, durationSec + delta * step)));
+    if (delta > 0) {
+      if (durationSec < 15) onChangeDuration(Math.min(15, durationSec + 5));
+      else if (durationSec < 60) onChangeDuration(Math.min(60, durationSec + 15));
+      else onChangeDuration(Math.min(3600, durationSec + 60));
+    } else {
+      if (durationSec <= 15) onChangeDuration(Math.max(5, durationSec - 5));
+      else if (durationSec <= 60) onChangeDuration(Math.max(15, durationSec - 15));
+      else onChangeDuration(Math.max(60, durationSec - 60));
+    }
   };
 
   const stepAmount = (delta: number) => {
@@ -54,17 +66,27 @@ export const TradeControls: React.FC<TradeControlsProps> = ({
     onChangeAmount(Math.max(meta.minTrade, Math.min(meta.maxTrade, amount + delta * step)));
   };
 
+  const applyCustomAmount = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const parsed = Number(customAmountInput);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      const clamped = Math.max(meta.minTrade, Math.min(meta.maxTrade, Number(parsed.toFixed(2))));
+      onChangeAmount(clamped);
+    }
+    setOpenPicker(null);
+  };
+
   return (
-    <div className="relative z-20 bg-[#192332] border-t border-white/[0.06] px-3 pt-2.5 pb-3 select-none">
-      {/* Quick-pick popovers */}
+    <div className="relative z-20 bg-[#181316] border-t border-white/[0.06] px-3 pt-2.5 pb-3 select-none">
+      {/* Duration Picker Popover */}
       {openPicker === 'duration' && (
-        <div className="absolute bottom-full right-3 left-3 mb-2 rounded-2xl bg-[#1E2B3E] border border-white/10 p-3 shadow-2xl z-30">
+        <div className="absolute bottom-full right-3 left-3 mb-2 rounded-2xl bg-[#21191D] border border-white/10 p-3 shadow-2xl z-30">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-300">مدة الإغلاق التلقائي</span>
             <button
               type="button"
               onClick={() => setOpenPicker(null)}
-              className="text-xs text-blue-400 font-semibold cursor-pointer"
+              className="text-xs text-red-400 font-semibold cursor-pointer"
             >
               إغلاق
             </button>
@@ -80,8 +102,8 @@ export const TradeControls: React.FC<TradeControlsProps> = ({
                 }}
                 className={`py-2.5 rounded-xl font-mono-num text-xs font-bold transition-colors cursor-pointer ${
                   durationSec === p.sec
-                    ? 'bg-[#2979FF] text-white'
-                    : 'bg-[#26354B] text-slate-200 hover:bg-[#2F415B]'
+                    ? 'bg-[#DC2626] text-white'
+                    : 'bg-[#2F2229] text-slate-200 hover:bg-[#3D2D35]'
                 }`}
               >
                 {p.label}
@@ -91,20 +113,72 @@ export const TradeControls: React.FC<TradeControlsProps> = ({
         </div>
       )}
 
+      {/* Amount Picker & Direct Input Sheet (matching video 00:29 - 00:36) */}
       {openPicker === 'amount' && (
-        <div className="absolute bottom-full right-3 left-3 mb-2 rounded-2xl bg-[#1E2B3E] border border-white/10 p-3 shadow-2xl z-30">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-300">
-              مبلغ الاستثمار ({currency})
-            </span>
+        <div className="absolute bottom-full right-3 left-3 mb-2 rounded-2xl bg-[#21191D] border border-white/10 p-3.5 shadow-2xl z-30 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-200">أدخل قيمة الصفقة ({currency})</span>
             <button
               type="button"
               onClick={() => setOpenPicker(null)}
-              className="text-xs text-blue-400 font-semibold cursor-pointer"
+              className="text-xs text-red-400 font-semibold cursor-pointer"
             >
               إغلاق
             </button>
           </div>
+
+          <form onSubmit={applyCustomAmount} className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 font-mono-num">
+                {meta.shortSymbol}
+              </span>
+              <input
+                type="number"
+                inputMode="decimal"
+                step="any"
+                min={meta.minTrade}
+                max={meta.maxTrade}
+                autoFocus
+                value={customAmountInput}
+                onChange={(e) => {
+                  setCustomAmountInput(e.target.value);
+                  const val = Number(e.target.value);
+                  if (Number.isFinite(val) && val >= meta.minTrade && val <= meta.maxTrade) {
+                    onChangeAmount(val);
+                  }
+                }}
+                className="w-full h-11 rounded-xl bg-[#120E10] border border-red-500/40 pl-12 pr-3 text-base font-extrabold text-white font-mono-num focus:outline-none focus:border-[#DC2626]"
+                dir="ltr"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const halved = Math.max(meta.minTrade, Math.round(amount / 2));
+                onChangeAmount(halved);
+              }}
+              className="h-11 px-3 rounded-xl bg-[#2F2229] hover:bg-[#3D2D35] text-xs font-extrabold text-slate-200 font-mono-num cursor-pointer"
+            >
+              ÷2
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const doubled = Math.min(meta.maxTrade, Math.round(amount * 2));
+                onChangeAmount(doubled);
+              }}
+              className="h-11 px-3 rounded-xl bg-[#2F2229] hover:bg-[#3D2D35] text-xs font-extrabold text-slate-200 font-mono-num cursor-pointer"
+            >
+              ×2
+            </button>
+            <button
+              type="submit"
+              className="h-11 px-4 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-xs font-extrabold text-white cursor-pointer"
+            >
+              تأكيد
+            </button>
+          </form>
+
           <div className="grid grid-cols-4 gap-2">
             {meta.presets.map((val) => (
               <button
@@ -114,10 +188,10 @@ export const TradeControls: React.FC<TradeControlsProps> = ({
                   onChangeAmount(val);
                   setOpenPicker(null);
                 }}
-                className={`py-2.5 rounded-xl font-mono-num text-xs font-bold transition-colors cursor-pointer ${
+                className={`py-2 rounded-xl font-mono-num text-xs font-bold transition-colors cursor-pointer ${
                   amount === val
-                    ? 'bg-[#2979FF] text-white'
-                    : 'bg-[#26354B] text-slate-200 hover:bg-[#2F415B]'
+                    ? 'bg-[#DC2626] text-white'
+                    : 'bg-[#2F2229] text-slate-200 hover:bg-[#3D2D35]'
                 }`}
                 dir="ltr"
               >
@@ -131,7 +205,7 @@ export const TradeControls: React.FC<TradeControlsProps> = ({
       {/* Row 1: Duration & Investment Controls */}
       <div className="grid grid-cols-2 gap-2.5 mb-2.5">
         {/* Investment Selector (Right in RTL) */}
-        <div className="h-12 rounded-xl bg-[#223045] border border-white/[0.06] flex items-center justify-between px-1.5">
+        <div className="h-12 rounded-xl bg-[#271D22] border border-white/[0.06] flex items-center justify-between px-1.5">
           <button
             type="button"
             onClick={() => stepAmount(-1)}
@@ -163,7 +237,7 @@ export const TradeControls: React.FC<TradeControlsProps> = ({
         </div>
 
         {/* Duration Selector (Left in RTL) */}
-        <div className="h-12 rounded-xl bg-[#223045] border border-white/[0.06] flex items-center justify-between px-1.5">
+        <div className="h-12 rounded-xl bg-[#271D22] border border-white/[0.06] flex items-center justify-between px-1.5">
           <button
             type="button"
             onClick={() => stepDuration(-1)}

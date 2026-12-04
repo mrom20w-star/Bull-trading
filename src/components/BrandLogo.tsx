@@ -26,8 +26,8 @@ export const BrandHexagonIcon: React.FC<{
         <>
           <defs>
             <linearGradient id="eoHexGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#3B82F6" />
-              <stop offset="100%" stopColor="#1D4ED8" />
+              <stop offset="0%" stopColor="#EF4444" />
+              <stop offset="100%" stopColor="#B91C1C" />
             </linearGradient>
           </defs>
           <path
@@ -36,19 +36,19 @@ export const BrandHexagonIcon: React.FC<{
           />
           <rect x="20" y="31" width="5.5" height="13" rx="2.5" fill="#F8FAFC" />
           <rect x="29.25" y="24" width="5.5" height="20" rx="2.5" fill="#F8FAFC" />
-          <rect x="38.5" y="18" width="5.5" height="16" rx="2.5" fill="#93C5FD" />
+          <rect x="38.5" y="18" width="5.5" height="16" rx="2.5" fill="#FCA5A5" />
         </>
       ) : (
         <>
           <path
             d="M32 6L54.5167 19V45L32 58L9.48331 45V19L32 6Z"
-            stroke="#60A5FA"
+            stroke="#F87171"
             strokeWidth="3.5"
             strokeLinejoin="round"
           />
-          <rect x="21" y="31" width="5" height="12" rx="2" fill="#60A5FA" />
-          <rect x="29.5" y="25" width="5" height="18" rx="2" fill="#3B82F6" />
-          <rect x="38" y="19" width="5" height="15" rx="2" fill="#93C5FD" />
+          <rect x="21" y="31" width="5" height="12" rx="2" fill="#F87171" />
+          <rect x="29.5" y="25" width="5" height="18" rx="2" fill="#EF4444" />
+          <rect x="38" y="19" width="5" height="15" rx="2" fill="#FCA5A5" />
         </>
       )}
     </svg>

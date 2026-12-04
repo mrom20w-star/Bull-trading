@@ -2,7 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Info, Minus, Users, X } from 'lucide-react';
 import { SOCIAL_LEADERS } from '../data/assets';
 import { formatMoney, formatShortMoney } from '../lib/currency';
-import type { Asset, Trade } from '../types';
+import { analyzeTechnicalSignal } from './TradingChart';
+import type { Asset, TickPoint, Trade } from '../types';
 
 interface RightPanelDrawerProps {
   open: boolean;
@@ -12,6 +13,7 @@ interface RightPanelDrawerProps {
   activeAsset: Asset;
   onlineTraders: number;
   livePrices: Record<string, number>;
+  historyByAsset?: Record<string, TickPoint[]>;
   onSelectAsset: (asset: Asset) => void;
   isDesktopDocked?: boolean;
 }
@@ -24,16 +26,19 @@ export const RightPanelDrawer: React.FC<RightPanelDrawerProps> = ({
   activeAsset,
   onlineTraders,
   livePrices,
+  historyByAsset,
   onSelectAsset,
   isDesktopDocked = false,
 }) => {
   const [tab, setTab] = useState<'deals' | 'trends' | 'social'>('deals');
   const [trendTf, setTrendTf] = useState<'1m' | '3m' | '5m'>('1m');
 
-  const sentimentBuyPct = useMemo(() => {
-    const seed = Math.round(((livePrices[activeAsset.id] ?? activeAsset.basePrice) * 1000) % 24);
-    return 52 + (seed % 22);
-  }, [activeAsset.id, activeAsset.basePrice, livePrices]);
+  const activeTech = useMemo(() => {
+    const pts = historyByAsset?.[activeAsset.id] || [];
+    return analyzeTechnicalSignal(pts);
+  }, [historyByAsset, activeAsset.id]);
+
+  const sentimentBuyPct = activeTech.buyPct;
 
   const trendsList = useMemo(() => {
     const tfBias = trendTf === '1m' ? 0 : trendTf === '3m' ? 1 : 2;
@@ -41,17 +46,32 @@ export const RightPanelDrawer: React.FC<RightPanelDrawerProps> = ({
       .filter((a) => a.isActive)
       .slice(0, 20)
       .map((a, idx) => {
-        const score = (idx + tfBias + Math.round((livePrices[a.id] ?? a.basePrice) * 100)) % 4;
+        const pts = historyByAsset?.[a.id];
+        if (pts && pts.length >= 12) {
+          const sig = analyzeTechnicalSignal(pts).signal;
+          const mapped: 'buy' | 'strong_sell' | 'sell' | 'neutral' =
+            sig === 'strong_buy' || sig === 'buy'
+              ? 'buy'
+              : sig === 'strong_sell'
+              ? 'strong_sell'
+              : sig === 'sell'
+              ? 'sell'
+              : 'neutral';
+          return { asset: a, signal: mapped };
+        }
+        const curr = livePrices[a.id] ?? a.basePrice;
+        const deltaRatio = (curr - a.basePrice) / Math.max(0.0001, a.volatility);
+        const biased = deltaRatio + (tfBias === 1 ? 0.35 : tfBias === 2 ? -0.35 : 0) + ((idx % 3) - 1) * 0.2;
         const signal: 'buy' | 'strong_sell' | 'sell' | 'neutral' =
-          score === 0 ? 'buy' : score === 1 ? 'sell' : score === 2 ? 'neutral' : 'strong_sell';
+          biased > 0.7 ? 'buy' : biased < -1.2 ? 'strong_sell' : biased < -0.4 ? 'sell' : 'neutral';
         return { asset: a, signal };
       });
-  }, [assets, trendTf, livePrices]);
+  }, [assets, trendTf, livePrices, historyByAsset]);
 
   if (!open && !isDesktopDocked) return null;
 
   const content = (
-    <div className="flex flex-col h-full bg-[#192332] text-white border-r border-white/[0.06]">
+    <div className="flex flex-col h-full bg-[#181316] text-white border-r border-white/[0.06]">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
         {!isDesktopDocked ? (
@@ -77,7 +97,7 @@ export const RightPanelDrawer: React.FC<RightPanelDrawerProps> = ({
           onClick={() => setTab('deals')}
           className={`py-3 border-b-2 transition-colors cursor-pointer ${
             tab === 'deals'
-              ? 'border-[#2979FF] text-white'
+              ? 'border-[#DC2626] text-white'
               : 'border-transparent text-slate-400 hover:text-slate-200'
           }`}
         >
@@ -88,7 +108,7 @@ export const RightPanelDrawer: React.FC<RightPanelDrawerProps> = ({
           onClick={() => setTab('trends')}
           className={`py-3 border-b-2 transition-colors cursor-pointer ${
             tab === 'trends'
-              ? 'border-[#2979FF] text-white'
+              ? 'border-[#DC2626] text-white'
               : 'border-transparent text-slate-400 hover:text-slate-200'
           }`}
         >
@@ -99,7 +119,7 @@ export const RightPanelDrawer: React.FC<RightPanelDrawerProps> = ({
           onClick={() => setTab('social')}
           className={`py-3 border-b-2 transition-colors cursor-pointer ${
             tab === 'social'
-              ? 'border-[#2979FF] text-white'
+              ? 'border-[#DC2626] text-white'
               : 'border-transparent text-slate-400 hover:text-slate-200'
           }`}
         >
@@ -113,7 +133,7 @@ export const RightPanelDrawer: React.FC<RightPanelDrawerProps> = ({
           <div className="p-4">
             {trades.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 text-center gap-3">
-                <div className="w-14 h-14 rounded-full bg-[#223045] flex items-center justify-center text-slate-400">
+                <div className="w-14 h-14 rounded-full bg-[#271D22] flex items-center justify-center text-slate-400">
                   <Info className="w-7 h-7" />
                 </div>
                 <p className="text-sm font-semibold text-slate-300">القائمة فارغة</p>
@@ -121,7 +141,7 @@ export const RightPanelDrawer: React.FC<RightPanelDrawerProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-6 py-2.5 rounded-xl bg-[#2979FF] hover:bg-[#1E6BFF] text-white text-xs font-bold cursor-pointer"
+                    className="px-6 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-bold cursor-pointer"
                   >
                     التداول
                   </button>
@@ -143,7 +163,7 @@ export const RightPanelDrawer: React.FC<RightPanelDrawerProps> = ({
                   return (
                     <div
                       key={tr.id}
-                      className="rounded-xl bg-[#223045] border border-white/[0.06] p-3 flex items-center justify-between"
+                      className="rounded-xl bg-[#271D22] border border-white/[0.06] p-3 flex items-center justify-between"
                     >
                       <div className="flex items-center gap-2.5">
                         <div
@@ -203,7 +223,7 @@ export const RightPanelDrawer: React.FC<RightPanelDrawerProps> = ({
         {tab === 'trends' && (
           <div className="p-3 space-y-3">
             {/* Timeframe Selector */}
-            <div className="grid grid-cols-3 gap-1.5 bg-[#141C28] p-1 rounded-xl border border-white/[0.05]">
+            <div className="grid grid-cols-3 gap-1.5 bg-[#120E10] p-1 rounded-xl border border-white/[0.05]">
               {(
                 [
                   { id: '1m', label: '1 دقائق' },
@@ -217,7 +237,7 @@ export const RightPanelDrawer: React.FC<RightPanelDrawerProps> = ({
                   onClick={() => setTrendTf(tf.id)}
                   className={`py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     trendTf === tf.id
-                      ? 'bg-[#2979FF] text-white'
+                      ? 'bg-[#DC2626] text-white'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -233,7 +253,7 @@ export const RightPanelDrawer: React.FC<RightPanelDrawerProps> = ({
                 onSelectAsset(activeAsset);
                 if (!isDesktopDocked) onClose();
               }}
-              className="w-full rounded-xl bg-[#223045] p-3 flex items-center justify-between hover:bg-[#2A3B55] transition-colors cursor-pointer"
+              className="w-full rounded-xl bg-[#271D22] p-3 flex items-center justify-between hover:bg-[#33252C] transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
                 <span className="text-base">{activeAsset.flagLeft || activeAsset.emojiIcon || '📈'}</span>
@@ -305,7 +325,7 @@ export const RightPanelDrawer: React.FC<RightPanelDrawerProps> = ({
         {tab === 'social' && (
           <div className="p-3.5 space-y-4">
             {/* Global stats row */}
-            <div className="grid grid-cols-3 gap-2 text-center bg-[#223045] rounded-xl p-3 border border-white/[0.05]">
+            <div className="grid grid-cols-3 gap-2 text-center bg-[#271D22] rounded-xl p-3 border border-white/[0.05]">
               <div>
                 <div className="text-xs font-bold text-white font-mono-num">{onlineTraders}</div>
                 <div className="text-[10px] text-slate-400">متصل</div>
@@ -321,13 +341,13 @@ export const RightPanelDrawer: React.FC<RightPanelDrawerProps> = ({
             </div>
 
             {/* Active Asset Social Sentiment */}
-            <div className="bg-[#223045] rounded-xl p-3 border border-white/[0.05] space-y-2.5">
+            <div className="bg-[#271D22] rounded-xl p-3 border border-white/[0.05] space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white" dir="ltr">
                   {activeAsset.symbol}
                 </span>
                 <span className="text-[11px] text-slate-300 flex items-center gap-1 font-mono-num">
-                  <Users className="w-3.5 h-3.5 text-blue-400" />
+                  <Users className="w-3.5 h-3.5 text-red-400" />
                   211
                 </span>
               </div>
@@ -361,7 +381,7 @@ export const RightPanelDrawer: React.FC<RightPanelDrawerProps> = ({
                 {SOCIAL_LEADERS.map((leader) => (
                   <div
                     key={leader.rank}
-                    className="flex items-center justify-between rounded-xl bg-[#223045]/70 px-3 py-2"
+                    className="flex items-center justify-between rounded-xl bg-[#271D22]/70 px-3 py-2"
                   >
                     <div className="flex items-center gap-2.5">
                       <span className="text-xs font-bold text-slate-400 w-4 font-mono-num">

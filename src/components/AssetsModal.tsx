@@ -93,7 +93,7 @@ export const AssetsModal: React.FC<AssetsModalProps> = ({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-40 bg-[#192332] flex flex-col">
+    <div className="fixed inset-0 z-40 bg-[#181316] flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
         <button
@@ -110,13 +110,13 @@ export const AssetsModal: React.FC<AssetsModalProps> = ({
 
       {/* Main Segmented Tabs (التداول | الأسهم) */}
       <div className="px-4 pt-3">
-        <div className="grid grid-cols-2 bg-[#141C28] rounded-xl p-1 border border-white/[0.05]">
+        <div className="grid grid-cols-2 bg-[#120E10] rounded-xl p-1 border border-white/[0.05]">
           <button
             type="button"
             onClick={() => setMainTab('trading')}
             className={`py-2 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
               mainTab === 'trading'
-                ? 'bg-[#26354B] text-white shadow-sm'
+                ? 'bg-[#2F2229] text-white shadow-sm'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -127,7 +127,7 @@ export const AssetsModal: React.FC<AssetsModalProps> = ({
             onClick={() => setMainTab('stocks')}
             className={`py-2 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
               mainTab === 'stocks'
-                ? 'bg-[#26354B] text-white shadow-sm'
+                ? 'bg-[#2F2229] text-white shadow-sm'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -145,7 +145,7 @@ export const AssetsModal: React.FC<AssetsModalProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="بحث في الأسهم"
-            className="w-full h-10 bg-[#223045] border border-white/[0.06] rounded-xl pr-10 pl-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#2979FF]"
+            className="w-full h-10 bg-[#271D22] border border-white/[0.06] rounded-xl pr-10 pl-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#DC2626]"
           />
         </div>
       </div>
@@ -158,8 +158,8 @@ export const AssetsModal: React.FC<AssetsModalProps> = ({
             onClick={() => setCategory('all')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
               category === 'all'
-                ? 'bg-[#2979FF] text-white'
-                : 'bg-[#223045] text-slate-300 hover:bg-[#2A3B55]'
+                ? 'bg-[#DC2626] text-white'
+                : 'bg-[#271D22] text-slate-300 hover:bg-[#33252C]'
             }`}
           >
             الكل
@@ -171,8 +171,8 @@ export const AssetsModal: React.FC<AssetsModalProps> = ({
               onClick={() => setCategory(c.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 category === c.id
-                  ? 'bg-[#2979FF] text-white'
-                  : 'bg-[#223045] text-slate-300 hover:bg-[#2A3B55]'
+                  ? 'bg-[#DC2626] text-white'
+                  : 'bg-[#271D22] text-slate-300 hover:bg-[#33252C]'
               }`}
             >
               {c.label}
@@ -216,7 +216,7 @@ export const AssetsModal: React.FC<AssetsModalProps> = ({
                   }
                 }}
                 className={`grid grid-cols-12 items-center px-4 py-3 cursor-pointer transition-colors ${
-                  isSelected ? 'bg-[#2979FF]/15' : 'hover:bg-white/[0.03]'
+                  isSelected ? 'bg-[#DC2626]/15' : 'hover:bg-white/[0.03]'
                 } ${!a.isActive ? 'opacity-60' : ''}`}
               >
                 {/* Asset Name + Icon + Star */}
@@ -241,7 +241,7 @@ export const AssetsModal: React.FC<AssetsModalProps> = ({
                   <div
                     className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 border border-white/10"
                     style={{
-                      backgroundColor: a.brandColor || '#26354B',
+                      backgroundColor: a.brandColor || '#2F2229',
                       color: '#FFFFFF',
                     }}
                   >
@@ -286,7 +286,7 @@ export const AssetsModal: React.FC<AssetsModalProps> = ({
                       </span>
                     </div>
                   ) : (
-                    <span className="text-sm font-bold text-[#38BDF8] font-mono-num">
+                    <span className="text-sm font-bold text-[#F87171] font-mono-num">
                       {a.payout}%
                     </span>
                   )}
@@ -304,10 +304,10 @@ export const AssetsModal: React.FC<AssetsModalProps> = ({
 
       {/* Asset Info Inline Drawer */}
       {showInfoSheet && previewAsset && (
-        <div className="bg-[#1E2B3E] border-t border-white/10 p-4 space-y-2">
+        <div className="bg-[#21191D] border-t border-white/10 p-4 space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Info className="w-4 h-4 text-blue-400" />
+              <Info className="w-4 h-4 text-red-400" />
               <span className="text-sm font-bold text-white" dir="ltr">
                 {previewAsset.symbol}
               </span>
@@ -321,17 +321,17 @@ export const AssetsModal: React.FC<AssetsModalProps> = ({
             </button>
           </div>
           <div className="grid grid-cols-3 gap-2 text-xs">
-            <div className="bg-[#26354B] rounded-xl p-2.5">
+            <div className="bg-[#2F2229] rounded-xl p-2.5">
               <div className="text-slate-400 text-[10px]">العائد المتوقع</div>
               <div className="font-bold text-emerald-400 font-mono-num">{previewAsset.payout}%</div>
             </div>
-            <div className="bg-[#26354B] rounded-xl p-2.5">
+            <div className="bg-[#2F2229] rounded-xl p-2.5">
               <div className="text-slate-400 text-[10px]">السعر المباشر</div>
               <div className="font-bold text-white font-mono-num" dir="ltr">
                 {(livePrices[previewAsset.id] ?? previewAsset.basePrice).toFixed(previewAsset.decimals)}
               </div>
             </div>
-            <div className="bg-[#26354B] rounded-xl p-2.5">
+            <div className="bg-[#2F2229] rounded-xl p-2.5">
               <div className="text-slate-400 text-[10px]">الحالة</div>
               <div className="font-bold text-white">
                 {previewAsset.isActive ? 'متاح الآن' : previewAsset.inactiveUntil}
@@ -342,11 +342,11 @@ export const AssetsModal: React.FC<AssetsModalProps> = ({
       )}
 
       {/* Bottom Action Bar */}
-      <div className="grid grid-cols-2 gap-3 p-3.5 bg-[#141C28] border-t border-white/[0.06]">
+      <div className="grid grid-cols-2 gap-3 p-3.5 bg-[#120E10] border-t border-white/[0.06]">
         <button
           type="button"
           onClick={() => setShowInfoSheet((s) => !s)}
-          className="h-12 rounded-xl bg-[#26354B] hover:bg-[#2F415B] text-white text-sm font-bold transition-colors cursor-pointer"
+          className="h-12 rounded-xl bg-[#2F2229] hover:bg-[#3D2D35] text-white text-sm font-bold transition-colors cursor-pointer"
         >
           عرض المعلومات
         </button>
@@ -359,7 +359,7 @@ export const AssetsModal: React.FC<AssetsModalProps> = ({
               onClose();
             }
           }}
-          className="h-12 rounded-xl bg-[#2979FF] hover:bg-[#1E6BFF] disabled:opacity-50 text-white text-sm font-bold transition-colors cursor-pointer"
+          className="h-12 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-50 text-white text-sm font-bold transition-colors cursor-pointer"
         >
           اختر الأصل
         </button>

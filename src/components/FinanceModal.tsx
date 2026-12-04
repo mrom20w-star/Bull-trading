@@ -289,8 +289,8 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
     const recipientPhone = cashWalletPhone || '01098688815';
 
     return (
-      <div className="fixed inset-0 z-50 bg-[#192332] flex flex-col overflow-y-auto">
-        <div className="flex items-center justify-between px-4 py-3 bg-[#192332] text-white border-b border-white/10">
+      <div className="fixed inset-0 z-50 bg-[#181316] flex flex-col overflow-y-auto">
+        <div className="flex items-center justify-between px-4 py-3 bg-[#181316] text-white border-b border-white/10">
           <button
             type="button"
             onClick={() => setDepositStep('confirm')}
@@ -461,7 +461,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#192332] flex flex-col text-white">
+    <div className="fixed inset-0 z-50 bg-[#181316] flex flex-col text-white">
       {/* Top Bar */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
         <div className="flex items-center gap-1">
@@ -520,7 +520,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
       </div>
 
       {/* 3 Sub-tabs */}
-      <div className="grid grid-cols-3 gap-2 px-4 py-2.5 bg-[#141C28] border-b border-white/[0.06]">
+      <div className="grid grid-cols-3 gap-2 px-4 py-2.5 bg-[#120E10] border-b border-white/[0.06]">
         {(
           [
             { id: 'deposit', label: 'إيداع' },
@@ -537,7 +537,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
             }}
             className={`py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               tab === item.id
-                ? 'bg-[#26354B] text-white'
+                ? 'bg-[#2F2229] text-white'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -557,14 +557,14 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCountryPicker((s) => !s)}
-                  className="text-[#38BDF8] font-bold hover:underline cursor-pointer"
+                  className="text-[#F87171] font-bold hover:underline cursor-pointer"
                 >
                   تغيير
                 </button>
               </div>
 
               {showCountryPicker && (
-                <div className="grid grid-cols-4 gap-1.5 bg-[#223045] p-2.5 rounded-2xl border border-white/10">
+                <div className="grid grid-cols-4 gap-1.5 bg-[#271D22] p-2.5 rounded-2xl border border-white/10">
                   {COUNTRIES.map((c) => (
                     <button
                       key={c}
@@ -579,7 +579,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                         else setCurrency('USD');
                       }}
                       className={`py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-                        country === c ? 'bg-[#2979FF] text-white' : 'bg-[#192332] text-slate-300'
+                        country === c ? 'bg-[#DC2626] text-white' : 'bg-[#181316] text-slate-300'
                       }`}
                     >
                       {c}
@@ -595,7 +595,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                   value={methodSearch}
                   onChange={(e) => setMethodSearch(e.target.value)}
                   placeholder="بحث"
-                  className="w-full h-11 rounded-xl bg-[#223045] border border-white/[0.06] pr-10 pl-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#2979FF]"
+                  className="w-full h-11 rounded-xl bg-[#271D22] border border-white/[0.06] pr-10 pl-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#DC2626]"
                 />
               </div>
 
@@ -609,7 +609,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                       setDepositStep('amount');
                       setError(null);
                     }}
-                    className="w-full rounded-xl bg-[#223045] hover:bg-[#2A3B55] border border-white/[0.05] px-4 py-3.5 flex items-center justify-between transition-colors cursor-pointer"
+                    className="w-full rounded-xl bg-[#271D22] hover:bg-[#33252C] border border-white/[0.05] px-4 py-3.5 flex items-center justify-between transition-colors cursor-pointer"
                   >
                     <div className="text-right">
                       <div className="text-sm font-bold text-white">{m.nameAr}</div>
@@ -633,7 +633,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
 
           {tab === 'deposit' && depositStep === 'amount' && (
             <>
-              <div className="flex items-center justify-between text-xs text-slate-300 bg-[#223045] rounded-xl px-3.5 py-2.5 border border-white/[0.06]">
+              <div className="flex items-center justify-between text-xs text-slate-300 bg-[#271D22] rounded-xl px-3.5 py-2.5 border border-white/[0.06]">
                 <span>طريقة الدفع المختارة:</span>
                 <span className="font-bold text-white">{selectedMethod.nameAr}</span>
               </div>
@@ -649,7 +649,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                       className={`relative rounded-xl p-3 text-center border transition-all cursor-pointer ${
                         selected
                           ? 'bg-[#1D3537] border-[#10B981] text-white'
-                          : 'bg-[#223045] border-white/[0.06] text-slate-200 hover:bg-[#2A3B55]'
+                          : 'bg-[#271D22] border-white/[0.06] text-slate-200 hover:bg-[#33252C]'
                       }`}
                     >
                       {selected && (
@@ -679,7 +679,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                     const defaultAmt = DEPOSIT_PRESETS_BY_CURRENCY[nextCur][6].amount;
                     setLocalAmount(defaultAmt);
                   }}
-                  className="h-12 rounded-xl bg-[#223045] border border-white/[0.08] px-3 text-sm font-bold text-white focus:outline-none focus:border-[#2979FF] font-mono-num"
+                  className="h-12 rounded-xl bg-[#271D22] border border-white/[0.08] px-3 text-sm font-bold text-white focus:outline-none focus:border-[#DC2626] font-mono-num"
                 >
                   <option value="EGP">EGP</option>
                   <option value="USD">USD</option>
@@ -693,7 +693,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                   min={1}
                   value={localAmount || ''}
                   onChange={(e) => setLocalAmount(Number(e.target.value))}
-                  className="col-span-2 h-12 rounded-xl bg-[#223045] border border-white/[0.08] px-4 text-sm font-bold text-white font-mono-num focus:outline-none focus:border-[#2979FF]"
+                  className="col-span-2 h-12 rounded-xl bg-[#271D22] border border-white/[0.08] px-4 text-sm font-bold text-white font-mono-num focus:outline-none focus:border-[#DC2626]"
                   dir="ltr"
                 />
               </div>
@@ -703,30 +703,30 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowTierInfo((s) => !s)}
-                  className="text-[#38BDF8] font-semibold hover:underline cursor-pointer"
+                  className="text-[#F87171] font-semibold hover:underline cursor-pointer"
                 >
                   شاهد المزيد
                 </button>
               </div>
 
               {showTierInfo && (
-                <div className="rounded-xl bg-[#223045] border border-white/10 p-3 text-xs text-slate-300 space-y-1">
+                <div className="rounded-xl bg-[#271D22] border border-white/10 p-3 text-xs text-slate-300 space-y-1">
                   <div>• Basic / Micro: إيداع من $10 · عائد قياسي</div>
                   <div>• Silver / Gold: إيداع من $500 · أولوية سحب ومكافأة 100%</div>
                   <div>• Platinum / Exclusive: إيداع من $2,000 · مدير حساب ومكافآت أعلى</div>
                 </div>
               )}
 
-              <div className="rounded-2xl bg-[#223045] border border-white/[0.08] p-3.5 space-y-2.5">
+              <div className="rounded-2xl bg-[#271D22] border border-white/[0.08] p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-bold text-white">
-                    <Tag className="w-3.5 h-3.5 text-[#38BDF8]" />
+                    <Tag className="w-3.5 h-3.5 text-[#F87171]" />
                     <span>رمز الترويج</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowPromoInput((s) => !s)}
-                    className="text-xs font-semibold text-[#38BDF8] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-[#F87171] hover:underline cursor-pointer"
                   >
                     {showPromoInput ? 'إخفاء' : 'هل لديك رمز ترويجي؟'}
                   </button>
@@ -743,14 +743,14 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                           if (promoValidation) setPromoValidation(null);
                         }}
                         placeholder="أدخل رمز الترويج للحصول على مكافأة +$5"
-                        className="flex-1 h-10 rounded-xl bg-[#192332] border border-white/10 px-3 text-xs text-white font-mono-num focus:outline-none focus:border-[#2979FF]"
+                        className="flex-1 h-10 rounded-xl bg-[#181316] border border-white/10 px-3 text-xs text-white font-mono-num focus:outline-none focus:border-[#DC2626]"
                         dir="ltr"
                       />
                       <button
                         type="button"
                         disabled={promoValidating || !promoCode.trim()}
                         onClick={handleValidatePromo}
-                        className="h-10 px-4 rounded-xl bg-[#2979FF] hover:bg-[#1E6BFF] disabled:opacity-50 text-xs font-bold text-white cursor-pointer shrink-0"
+                        className="h-10 px-4 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-50 text-xs font-bold text-white cursor-pointer shrink-0"
                       >
                         {promoValidating ? 'جاري التحقق...' : 'تفعيل'}
                       </button>
@@ -776,7 +776,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                 )}
               </div>
 
-              <div className="rounded-2xl bg-[#223045] border border-white/[0.08] p-3.5 space-y-2">
+              <div className="rounded-2xl bg-[#271D22] border border-white/[0.08] p-3.5 space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-white">مكافأة الإيداع</span>
@@ -787,16 +787,16 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setBonusEnabled((b) => !b)}
-                    className="text-xs font-bold text-[#38BDF8] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#F87171] hover:underline cursor-pointer"
                   >
                     {bonusEnabled ? 'إلغاء التنشيط' : 'تفعيل'}
                   </button>
                 </div>
 
                 {bonusEnabled && (
-                  <div className="flex items-center justify-between bg-[#192332] rounded-xl px-3 py-2">
+                  <div className="flex items-center justify-between bg-[#181316] rounded-xl px-3 py-2">
                     <span className="text-xs font-bold text-emerald-400">100% مكافأة</span>
-                    <span className="text-xs font-extrabold text-[#38BDF8] font-mono-num" dir="ltr">
+                    <span className="text-xs font-extrabold text-[#F87171] font-mono-num" dir="ltr">
                       +{currency} {computedBonusLocal.toLocaleString()}
                     </span>
                   </div>
@@ -814,7 +814,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                   type="checkbox"
                   checked={termsAccepted}
                   onChange={(e) => setTermsAccepted(e.target.checked)}
-                  className="mt-0.5 accent-[#2979FF] w-4 h-4 rounded"
+                  className="mt-0.5 accent-[#DC2626] w-4 h-4 rounded"
                 />
                 <span>
                   أوافق على الشروط والأحكام وسياسة استرداد الأموال وسياسة معلومات الدفع
@@ -848,7 +848,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
 
           {tab === 'deposit' && depositStep === 'confirm' && (
             <div className="space-y-5 pt-4">
-              <div className="rounded-2xl bg-[#223045] border border-white/[0.08] p-5 text-center space-y-4">
+              <div className="rounded-2xl bg-[#271D22] border border-white/[0.08] p-5 text-center space-y-4">
                 <div className="text-sm font-bold text-slate-300">تأكيد الدفع</div>
                 <div>
                   <div className="text-xs text-slate-400">الرصيد</div>
@@ -902,7 +902,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                           ? 'عنوان المحفظة / معرف الدفع'
                           : 'الاسم على البطاقة'
                       }
-                      className="w-full h-11 rounded-xl bg-[#192332] border border-white/10 px-3.5 text-xs text-white focus:outline-none focus:border-[#2979FF]"
+                      className="w-full h-11 rounded-xl bg-[#181316] border border-white/10 px-3.5 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                     />
                     {selectedMethod.category === 'card' && (
                       <input
@@ -911,7 +911,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                         value={cardLast4}
                         onChange={(e) => setCardLast4(e.target.value)}
                         placeholder="آخر 4 أرقام من البطاقة (اختياري)"
-                        className="w-full h-11 rounded-xl bg-[#192332] border border-white/10 px-3.5 text-xs text-white font-mono-num focus:outline-none focus:border-[#2979FF]"
+                        className="w-full h-11 rounded-xl bg-[#181316] border border-white/10 px-3.5 text-xs text-white font-mono-num focus:outline-none focus:border-[#DC2626]"
                         dir="ltr"
                       />
                     )}
@@ -934,7 +934,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                       void handleConfirmDepositSubmit();
                     }
                   }}
-                  className="w-full h-12 rounded-xl bg-[#2979FF] hover:bg-[#1E6BFF] disabled:opacity-60 text-white font-bold text-sm cursor-pointer"
+                  className="w-full h-12 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-60 text-white font-bold text-sm cursor-pointer"
                 >
                   {submitting ? 'جاري التنفيذ...' : 'الدفع الآن'}
                 </button>
@@ -943,7 +943,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
           )}
 
           {tab === 'deposit' && depositStep === 'success' && lastTx && (
-            <div className="rounded-2xl bg-[#223045] border border-amber-500/35 p-6 text-center space-y-4 mt-4">
+            <div className="rounded-2xl bg-[#271D22] border border-amber-500/35 p-6 text-center space-y-4 mt-4">
               <div className="w-14 h-14 rounded-full bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto">
                 <Clock className="w-8 h-8" />
               </div>
@@ -960,7 +960,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                 {lastTx.bonusAmount > 0 && (
                   <>
                     (+ مكافأة{' '}
-                    <strong className="text-[#38BDF8] font-mono-num" dir="ltr">
+                    <strong className="text-[#F87171] font-mono-num" dir="ltr">
                       {formatMoney(lastTx.bonusAmount, accountCurrency)}
                     </strong>
                     ){' '}
@@ -969,7 +969,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                 قيد المراجعة الآن. سيتم إضافة الرصيد إلى حسابك الحقيقي فور قبول الطلب من لوحة الإدارة.
               </p>
               {lastTx.promoCode && (
-                <div className="rounded-xl bg-[#192332] border border-white/10 px-3 py-2 text-xs text-emerald-300 font-semibold">
+                <div className="rounded-xl bg-[#181316] border border-white/10 px-3 py-2 text-xs text-emerald-300 font-semibold">
                   رمز الترويج المطبق: <span className="font-mono-num">{lastTx.promoCode}</span> · مكافأة إضافية{' '}
                   <span className="font-mono-num" dir="ltr">+${lastTx.promoBonusUsd || 5}</span> عند القبول
                 </div>
@@ -978,14 +978,14 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setTab('history')}
-                  className="h-11 rounded-xl bg-[#26354B] hover:bg-[#314460] text-slate-200 font-bold text-xs cursor-pointer"
+                  className="h-11 rounded-xl bg-[#2F2229] hover:bg-[#314460] text-slate-200 font-bold text-xs cursor-pointer"
                 >
                   متابعة حالة الطلب
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="h-11 rounded-xl bg-[#2979FF] hover:bg-[#1E6BFF] text-white font-bold text-xs cursor-pointer"
+                  className="h-11 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-xs cursor-pointer"
                 >
                   العودة للمنصة
                 </button>
@@ -998,7 +998,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
             <div className="space-y-2.5">
               {transactions.length === 0 ? (
                 <div className="py-16 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-[#223045] flex items-center justify-center mx-auto text-slate-400">
+                  <div className="w-12 h-12 rounded-full bg-[#271D22] flex items-center justify-center mx-auto text-slate-400">
                     <Wallet className="w-6 h-6" />
                   </div>
                   <div className="text-sm font-bold text-slate-300">لا توجد معاملات مالية حتى الآن</div>
@@ -1008,7 +1008,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                       setTab('deposit');
                       setDepositStep('methods');
                     }}
-                    className="px-5 py-2.5 rounded-xl bg-[#2979FF] text-white text-xs font-bold cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-[#DC2626] text-white text-xs font-bold cursor-pointer"
                   >
                     إيداع الآن
                   </button>
@@ -1033,7 +1033,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                   return (
                     <div
                       key={tx.id}
-                      className="rounded-xl bg-[#223045] border border-white/[0.06] p-3.5 flex items-center justify-between gap-3"
+                      className="rounded-xl bg-[#271D22] border border-white/[0.06] p-3.5 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -1045,7 +1045,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                           </span>
                         </div>
                         {tx.promoCode && (
-                          <div className="text-[11px] text-[#38BDF8] mt-0.5 font-mono-num">
+                          <div className="text-[11px] text-[#F87171] mt-0.5 font-mono-num">
                             رمز الترويج: {tx.promoCode} (+${tx.promoBonusUsd || 5})
                           </div>
                         )}
@@ -1069,7 +1069,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                           {formatMoney(tx.accountAmount, accountCurrency)}
                         </div>
                         {tx.bonusAmount > 0 && tx.type === 'deposit' && (
-                          <div className="text-[10px] text-[#38BDF8] font-mono-num" dir="ltr">
+                          <div className="text-[10px] text-[#F87171] font-mono-num" dir="ltr">
                             +{formatMoney(tx.bonusAmount, accountCurrency)} مكافأة
                           </div>
                         )}
@@ -1106,7 +1106,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                         onSwitchToReal();
                       }
                     }}
-                    className="px-4 py-2 rounded-xl bg-[#2979FF] hover:bg-[#1E6BFF] text-white text-xs font-bold cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-bold cursor-pointer"
                   >
                     التبديل إلى الحساب الحقيقي
                   </button>
@@ -1121,7 +1121,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
               )}
 
               {!isDemoMode && user && (
-                <div className="rounded-xl bg-[#223045] border border-white/[0.06] px-4 py-2.5 flex items-center justify-between text-xs">
+                <div className="rounded-xl bg-[#271D22] border border-white/[0.06] px-4 py-2.5 flex items-center justify-between text-xs">
                   <span className="text-slate-400">الرصيد المتاح للسحب:</span>
                   <span className="font-extrabold text-emerald-400 font-mono-num" dir="ltr">
                     {formatMoney(user.realBalance, accountCurrency)}
@@ -1134,7 +1134,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowWithdrawMethodMenu((s) => !s)}
-                  className="w-full h-12 rounded-xl bg-[#223045] border border-white/[0.08] px-3.5 flex items-center justify-between cursor-pointer"
+                  className="w-full h-12 rounded-xl bg-[#271D22] border border-white/[0.08] px-3.5 flex items-center justify-between cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
                     <span
@@ -1151,7 +1151,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                 </button>
 
                 {showWithdrawMethodMenu && (
-                  <div className="absolute top-full left-0 right-0 mt-1.5 max-h-64 overflow-y-auto rounded-2xl bg-[#1E2B3E] border border-white/10 shadow-2xl z-30 divide-y divide-white/[0.04]">
+                  <div className="absolute top-full left-0 right-0 mt-1.5 max-h-64 overflow-y-auto rounded-2xl bg-[#21191D] border border-white/10 shadow-2xl z-30 divide-y divide-white/[0.04]">
                     {PAYMENT_METHODS.filter((m) => m.supportsWithdrawal).map((m) => (
                       <button
                         key={m.id}
@@ -1189,7 +1189,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(e.target.value)}
                   placeholder={`المبلغ (الحد الأدنى ${formatMoney(accountMeta.minWithdraw, accountCurrency)})`}
-                  className="w-full h-12 rounded-xl bg-[#223045] disabled:opacity-50 border border-white/[0.08] pr-4 pl-14 text-sm text-white font-mono-num placeholder:text-slate-400 focus:outline-none focus:border-[#2979FF]"
+                  className="w-full h-12 rounded-xl bg-[#271D22] disabled:opacity-50 border border-white/[0.08] pr-4 pl-14 text-sm text-white font-mono-num placeholder:text-slate-400 focus:outline-none focus:border-[#DC2626]"
                 />
               </div>
 
@@ -1206,7 +1206,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                     ? 'عنوان المحفظة الرقمية'
                     : 'رقم البطاقة / الحساب'
                 }
-                className="w-full h-12 rounded-xl bg-[#223045] disabled:opacity-50 border border-white/[0.08] px-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#2979FF]"
+                className="w-full h-12 rounded-xl bg-[#271D22] disabled:opacity-50 border border-white/[0.08] px-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#DC2626]"
               />
 
               {withdrawMethodId === 'mobile-wallets' && (
@@ -1218,7 +1218,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                     value={withdrawFirstName}
                     onChange={(e) => setWithdrawFirstName(e.target.value)}
                     placeholder="الاسم الأول"
-                    className="w-full h-12 rounded-xl bg-[#223045] disabled:opacity-50 border border-white/[0.08] px-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#2979FF]"
+                    className="w-full h-12 rounded-xl bg-[#271D22] disabled:opacity-50 border border-white/[0.08] px-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#DC2626]"
                   />
                   <input
                     type="text"
@@ -1227,7 +1227,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                     value={withdrawLastName}
                     onChange={(e) => setWithdrawLastName(e.target.value)}
                     placeholder="الاسم الأخير"
-                    className="w-full h-12 rounded-xl bg-[#223045] disabled:opacity-50 border border-white/[0.08] px-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#2979FF]"
+                    className="w-full h-12 rounded-xl bg-[#271D22] disabled:opacity-50 border border-white/[0.08] px-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#DC2626]"
                   />
                   <input
                     type="email"
@@ -1236,7 +1236,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                     value={withdrawEmail}
                     onChange={(e) => setWithdrawEmail(e.target.value)}
                     placeholder="البريد الإلكتروني"
-                    className="w-full h-12 rounded-xl bg-[#223045] disabled:opacity-50 border border-white/[0.08] px-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#2979FF]"
+                    className="w-full h-12 rounded-xl bg-[#271D22] disabled:opacity-50 border border-white/[0.08] px-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#DC2626]"
                     dir="ltr"
                   />
                 </>
@@ -1270,7 +1270,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                 </p>
                 <div className="pt-2 text-right space-y-1">
                   <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <CreditCard className="w-4 h-4 text-blue-400" />
+                    <CreditCard className="w-4 h-4 text-red-400" />
                     <span>كيف يمكنني سحب المال؟</span>
                   </div>
                   <p className="text-[11px] text-slate-400 leading-relaxed">
@@ -1286,7 +1286,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
       {/* First Deposit 100% Bonus Popup */}
       {showFirstBonusPopup && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="relative w-full max-w-sm rounded-3xl bg-[#1E2B3E] border border-white/10 overflow-hidden shadow-2xl">
+          <div className="relative w-full max-w-sm rounded-3xl bg-[#21191D] border border-white/10 overflow-hidden shadow-2xl">
             <button
               type="button"
               onClick={() => setShowFirstBonusPopup(false)}
@@ -1310,12 +1310,12 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                     key={tier.dep}
                     className={`relative rounded-2xl p-3 flex items-center justify-between border ${
                       tier.highlight
-                        ? 'bg-[#263B59] border-[#38BDF8]'
+                        ? 'bg-[#3B181E] border-[#F87171]'
                         : 'bg-[#253348] border-white/[0.06]'
                     }`}
                   >
                     {tier.highlight && (
-                      <span className="absolute -top-2 right-3 px-2 py-0.5 rounded bg-[#2979FF] text-[10px] font-bold text-white">
+                      <span className="absolute -top-2 right-3 px-2 py-0.5 rounded bg-[#DC2626] text-[10px] font-bold text-white">
                         حلو
                       </span>
                     )}
@@ -1327,7 +1327,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                     </div>
                     <div className="text-center font-mono-num">
                       <div className="text-[10px] text-slate-400">مكافأة 100%</div>
-                      <div className="text-sm font-extrabold text-[#38BDF8]" dir="ltr">
+                      <div className="text-sm font-extrabold text-[#F87171]" dir="ltr">
                         +${tier.bonus}
                       </div>
                     </div>
@@ -1344,7 +1344,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
               <div className="space-y-1 pt-1">
                 <div className="text-xs text-slate-300">الإيداع الأول؟</div>
                 <div className="text-base font-extrabold text-white">
-                  أحصل على <span className="text-[#38BDF8] font-mono-num">(x2)</span> من إيداعك
+                  أحصل على <span className="text-[#F87171] font-mono-num">(x2)</span> من إيداعك
                 </div>
               </div>
             </div>
@@ -1352,7 +1352,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
             <button
               type="button"
               onClick={() => setShowFirstBonusPopup(false)}
-              className="w-full h-12 bg-[#2979FF] hover:bg-[#1E6BFF] text-white font-extrabold text-sm cursor-pointer"
+              className="w-full h-12 bg-[#DC2626] hover:bg-[#B91C1C] text-white font-extrabold text-sm cursor-pointer"
             >
               الإيداع الآن
             </button>

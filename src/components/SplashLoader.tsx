@@ -22,7 +22,7 @@ export const SplashLoader: React.FC<SplashLoaderProps> = ({ onFinish }) => {
   return (
     <div
       onClick={onFinish}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-[#1D283A] px-6 py-8 cursor-pointer select-none"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-[#1A1417] px-6 py-8 cursor-pointer select-none"
       role="status"
       aria-label="جاري تحميل منصة التداول"
     >

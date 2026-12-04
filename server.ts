@@ -25,10 +25,10 @@ const DATA_DIR = IS_VERCEL
   ? path.join('/tmp', 'bull-trading-data')
   : path.resolve(process.cwd(), '.data');
 const STORE_FILE = path.join(DATA_DIR, 'store.json');
-const SESSION_SECRET =
+const ENV_SESSION_SECRET =
   process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16
     ? process.env.SESSION_SECRET
-    : crypto.randomBytes(32).toString('hex');
+    : null;
 
 interface StoredUser extends UserProfile {
   passwordHash: string;
@@ -51,6 +51,7 @@ interface DatabaseStore {
   promoCodes: Record<string, PromoCode>;
   cashWalletPhone?: string;
   adminAuth?: AdminCredential;
+  sessionSecret?: string;
 }
 
 function isValidCurrency(val: unknown): val is AccountCurrency {
@@ -69,6 +70,7 @@ function ensureStoreLoaded(): DatabaseStore {
       transactionsByUser: {},
       promoCodes: {},
       cashWalletPhone: DEFAULT_CASH_WALLET_PHONE,
+      sessionSecret: ENV_SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
     };
     fs.writeFileSync(STORE_FILE, JSON.stringify(empty, null, 2), 'utf8');
     return empty;
@@ -92,6 +94,8 @@ function ensureStoreLoaded(): DatabaseStore {
           ? parsed.cashWalletPhone.trim()
           : DEFAULT_CASH_WALLET_PHONE,
       adminAuth: parsed.adminAuth,
+      sessionSecret:
+        parsed.sessionSecret || ENV_SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
     };
   } catch {
     return {
@@ -101,19 +105,37 @@ function ensureStoreLoaded(): DatabaseStore {
       transactionsByUser: {},
       promoCodes: {},
       cashWalletPhone: DEFAULT_CASH_WALLET_PHONE,
+      sessionSecret: ENV_SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
     };
   }
 }
 
 const store: DatabaseStore = ensureStoreLoaded();
 
-function persistStore(): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+function getSessionSecret(): string {
+  if (ENV_SESSION_SECRET) return ENV_SESSION_SECRET;
+  if (!store.sessionSecret) {
+    store.sessionSecret = crypto.randomBytes(32).toString('hex');
   }
-  const tmpFile = `${STORE_FILE}.tmp`;
-  fs.writeFileSync(tmpFile, JSON.stringify(store, null, 2), 'utf8');
-  fs.renameSync(tmpFile, STORE_FILE);
+  return store.sessionSecret;
+}
+
+function persistStore(): void {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const tmpFile = `${STORE_FILE}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(store, null, 2), 'utf8');
+    fs.renameSync(tmpFile, STORE_FILE);
+  } catch {
+    // fallback direct write if rename across mount fails
+    try {
+      fs.writeFileSync(STORE_FILE, JSON.stringify(store, null, 2), 'utf8');
+    } catch {
+      // keep in-memory store alive
+    }
+  }
 }
 
 // ---------- Password & Session Security ----------
@@ -150,7 +172,7 @@ function signSessionToken(uid: string, role: 'user' | 'admin' = 'user'): string 
     exp: Date.now() + 1000 * 60 * 60 * 24 * 14,
   };
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
-  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(encoded).digest('base64url');
+  const sig = crypto.createHmac('sha256', getSessionSecret()).update(encoded).digest('base64url');
   return `${encoded}.${sig}`;
 }
 
@@ -160,7 +182,7 @@ function verifySessionToken(token: string, expectedRole: 'user' | 'admin'): Toke
     if (parts.length !== 2) return null;
     const [encoded, sig] = parts;
     const expectedSig = crypto
-      .createHmac('sha256', SESSION_SECRET)
+      .createHmac('sha256', getSessionSecret())
       .update(encoded)
       .digest('base64url');
     const a = Buffer.from(sig, 'utf8');
@@ -375,7 +397,14 @@ if (!IS_VERCEL) {
 // ---------- Express App Setup ----------
 const app = express();
 app.set('trust proxy', 1);
-app.use(express.json({ limit: '256kb' }));
+const jsonParser = express.json({ limit: '256kb' });
+app.use((req: Request, res: Response, next: NextFunction) => {
+  if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+    next();
+    return;
+  }
+  jsonParser(req, res, next);
+});
 
 interface AuthedRequest extends Request {
   authUser?: StoredUser;
@@ -806,7 +835,7 @@ app.post('/api/trades', requireAuth, (req: AuthedRequest, res) => {
     return;
   }
   const parsedDuration = Number(durationSec);
-  if (!Number.isFinite(parsedDuration) || parsedDuration < 10 || parsedDuration > 3600) {
+  if (!Number.isFinite(parsedDuration) || parsedDuration < 5 || parsedDuration > 3600) {
     res.status(400).json({ error: 'مدة الصفقة غير صالحة' });
     return;
   }
@@ -860,6 +889,9 @@ app.post('/api/trades', requireAuth, (req: AuthedRequest, res) => {
 });
 
 app.post('/api/trades/settle', requireAuth, (req: AuthedRequest, res) => {
+  if (IS_VERCEL) {
+    stepMarketPrices();
+  }
   const user = req.authUser!;
   if (settleExpiredTradesForUser(user.id)) {
     persistStore();
@@ -1604,6 +1636,13 @@ async function startServer(): Promise<void> {
     console.log(`Trading platform running on http://localhost:${PORT}`);
   });
 }
+
+app.use('/api', (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  const message = err instanceof Error ? err.message : 'حدث خطأ داخلي في الخادم';
+  if (!res.headersSent) {
+    res.status(500).json({ error: message });
+  }
+});
 
 if (!IS_VERCEL) {
   void startServer();

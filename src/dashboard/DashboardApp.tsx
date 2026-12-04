@@ -496,7 +496,7 @@ export const DashboardApp: React.FC = () => {
   // ---------- Auth Gate Screen ----------
   if (authChecking) {
     return (
-      <div className="min-h-dvh bg-[#131B28] flex items-center justify-center p-6">
+      <div className="min-h-dvh bg-[#120E10] flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-4">
           <BrandLogo size={44} withWordmark={false} />
           <div className="text-sm font-bold text-slate-300">جاري التحقق من جلسة لوحة التحكم...</div>
@@ -507,8 +507,8 @@ export const DashboardApp: React.FC = () => {
 
   if (!authenticated) {
     return (
-      <div className="min-h-dvh bg-[#131B28] flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-2xl bg-[#1A2436] border border-white/[0.08] p-7 space-y-6 shadow-2xl">
+      <div className="min-h-dvh bg-[#120E10] flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-2xl bg-[#1B1518] border border-white/[0.08] p-7 space-y-6 shadow-2xl">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <BrandLogo size={38} withWordmark={false} />
@@ -521,13 +521,13 @@ export const DashboardApp: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-[#223045] flex items-center justify-center text-[#38BDF8]">
+            <div className="w-9 h-9 rounded-xl bg-[#271D22] flex items-center justify-center text-[#F87171]">
               {needsSetup ? <ShieldCheck className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
             </div>
           </div>
 
           {needsSetup && (
-            <div className="rounded-xl bg-[#223045] border border-[#2979FF]/35 p-3.5 text-xs text-slate-200 leading-relaxed">
+            <div className="rounded-xl bg-[#271D22] border border-[#DC2626]/35 p-3.5 text-xs text-slate-200 leading-relaxed">
               أنشئ كلمة مرور قوية خاصة بك الآن لحماية لوحة التحكم والموافقة على الإيداعات وتفعيل أكواد الترويج.
             </div>
           )}
@@ -544,7 +544,7 @@ export const DashboardApp: React.FC = () => {
                 value={passcodeInput}
                 onChange={(e) => setPasscodeInput(e.target.value)}
                 placeholder="6 أحرف أو أرقام على الأقل"
-                className="w-full h-11 rounded-xl bg-[#131B28] border border-white/10 px-4 text-sm text-white focus:outline-none focus:border-[#2979FF]"
+                className="w-full h-11 rounded-xl bg-[#120E10] border border-white/10 px-4 text-sm text-white focus:outline-none focus:border-[#DC2626]"
                 dir="ltr"
               />
             </div>
@@ -561,7 +561,7 @@ export const DashboardApp: React.FC = () => {
                   value={confirmPasscodeInput}
                   onChange={(e) => setConfirmPasscodeInput(e.target.value)}
                   placeholder="أعد كتابة كلمة المرور"
-                  className="w-full h-11 rounded-xl bg-[#131B28] border border-white/10 px-4 text-sm text-white focus:outline-none focus:border-[#2979FF]"
+                  className="w-full h-11 rounded-xl bg-[#120E10] border border-white/10 px-4 text-sm text-white focus:outline-none focus:border-[#DC2626]"
                   dir="ltr"
                 />
               </div>
@@ -576,7 +576,7 @@ export const DashboardApp: React.FC = () => {
             <button
               type="submit"
               disabled={authSubmitting}
-              className="w-full h-11 rounded-xl bg-[#2979FF] hover:bg-[#1E6BFF] disabled:opacity-50 text-white font-extrabold text-sm cursor-pointer transition-colors"
+              className="w-full h-11 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-50 text-white font-extrabold text-sm cursor-pointer transition-colors"
             >
               {authSubmitting
                 ? 'جاري التحقق...'
@@ -589,7 +589,7 @@ export const DashboardApp: React.FC = () => {
           <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs text-slate-400">
             <a
               href="/"
-              className="text-[#38BDF8] hover:underline font-semibold flex items-center gap-1.5"
+              className="text-[#F87171] hover:underline font-semibold flex items-center gap-1.5"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>العودة لمنصة التداول</span>
@@ -644,7 +644,7 @@ export const DashboardApp: React.FC = () => {
   };
 
   return (
-    <div className="min-h-dvh bg-[#131B28] text-[#F1F5F9] flex">
+    <div className="min-h-dvh bg-[#120E10] text-[#F1F5F9] flex">
       {/* Mobile Sidebar Backdrop */}
       {mobileNavOpen && (
         <div
@@ -655,7 +655,7 @@ export const DashboardApp: React.FC = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:static inset-y-0 right-0 z-50 w-64 bg-[#1A2436] border-l border-white/[0.06] flex flex-col transition-transform duration-200 ${
+        className={`fixed lg:static inset-y-0 right-0 z-50 w-64 bg-[#1B1518] border-l border-white/[0.06] flex flex-col transition-transform duration-200 ${
           mobileNavOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'
         }`}
       >
@@ -666,7 +666,7 @@ export const DashboardApp: React.FC = () => {
               <div className="text-sm font-extrabold text-white tracking-tight" dir="ltr">
                 Bull trading
               </div>
-              <div className="text-[11px] text-[#38BDF8] font-bold">لوحة التحكم الإدارية</div>
+              <div className="text-[11px] text-[#F87171] font-bold">لوحة التحكم الإدارية</div>
             </div>
           </div>
           <button
@@ -692,8 +692,8 @@ export const DashboardApp: React.FC = () => {
                 }}
                 className={`w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-bold transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#2979FF] text-white'
-                    : 'text-slate-300 hover:bg-[#223045] hover:text-white'
+                    ? 'bg-[#DC2626] text-white'
+                    : 'text-slate-300 hover:bg-[#271D22] hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -719,10 +719,10 @@ export const DashboardApp: React.FC = () => {
             href="/"
             target="_blank"
             rel="noreferrer"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#223045] hover:bg-[#2A3B55] text-xs font-bold text-slate-200 flex items-center justify-between"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#271D22] hover:bg-[#33252C] text-xs font-bold text-slate-200 flex items-center justify-between"
           >
             <span>فتح منصة التداول</span>
-            <ExternalLink className="w-3.5 h-3.5 text-[#38BDF8]" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#F87171]" />
           </a>
           <button
             type="button"
@@ -738,12 +738,12 @@ export const DashboardApp: React.FC = () => {
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-[#131B28]/95 backdrop-blur-md border-b border-white/[0.06] px-4 lg:px-7 py-3.5 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 bg-[#120E10]/95 backdrop-blur-md border-b border-white/[0.06] px-4 lg:px-7 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
-              className="lg:hidden h-9 w-9 rounded-xl bg-[#1A2436] border border-white/[0.06] flex items-center justify-center text-slate-200 cursor-pointer"
+              className="lg:hidden h-9 w-9 rounded-xl bg-[#1B1518] border border-white/[0.06] flex items-center justify-center text-slate-200 cursor-pointer"
               aria-label="القائمة"
             >
               <Menu className="w-5 h-5" />
@@ -762,7 +762,7 @@ export const DashboardApp: React.FC = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="بحث بالاسم، البريد، الكود..."
-                  className="w-full h-9 rounded-xl bg-[#1A2436] border border-white/[0.08] pr-9 pl-3 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-[#2979FF]"
+                  className="w-full h-9 rounded-xl bg-[#1B1518] border border-white/[0.08] pr-9 pl-3 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-[#DC2626]"
                 />
               </div>
             )}
@@ -770,7 +770,7 @@ export const DashboardApp: React.FC = () => {
               type="button"
               disabled={loadingData}
               onClick={() => void loadOverview()}
-              className="h-9 px-3 rounded-xl bg-[#1A2436] hover:bg-[#223045] border border-white/[0.08] text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3 rounded-xl bg-[#1B1518] hover:bg-[#271D22] border border-white/[0.08] text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">تحديث</span>
@@ -787,7 +787,7 @@ export const DashboardApp: React.FC = () => {
                   ? 'bg-emerald-600 border-emerald-400/40 text-white'
                   : toast.tone === 'error'
                   ? 'bg-rose-600 border-rose-400/40 text-white'
-                  : 'bg-[#223045] border-blue-400/40 text-white'
+                  : 'bg-[#271D22] border-red-400/40 text-white'
               }`}
             >
               {toast.text}
@@ -801,7 +801,7 @@ export const DashboardApp: React.FC = () => {
           {activeTab === 'overview' && (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <div className="rounded-2xl bg-[#1A2436] border border-white/[0.06] p-5 space-y-2">
+                <div className="rounded-2xl bg-[#1B1518] border border-white/[0.06] p-5 space-y-2">
                   <div className="text-xs font-semibold text-slate-400">طلبات الإيداع المعلقة</div>
                   <div className="text-2xl font-extrabold text-amber-300 font-mono-num">
                     {overview?.stats.pendingDepositsCount ?? 0}
@@ -809,7 +809,7 @@ export const DashboardApp: React.FC = () => {
                   <div className="text-[11px] text-slate-400">بانتظار مراجعة وقبول الإدارة</div>
                 </div>
 
-                <div className="rounded-2xl bg-[#1A2436] border border-white/[0.06] p-5 space-y-2">
+                <div className="rounded-2xl bg-[#1B1518] border border-white/[0.06] p-5 space-y-2">
                   <div className="text-xs font-semibold text-slate-400">إجمالي الإيداعات المقبولة</div>
                   <div className="text-2xl font-extrabold text-emerald-400 font-mono-num" dir="ltr">
                     {formatUsd(overview?.stats.approvedDepositsUsd ?? 0)}
@@ -817,15 +817,15 @@ export const DashboardApp: React.FC = () => {
                   <div className="text-[11px] text-slate-400">مضاف فعلياً للحسابات الحقيقية</div>
                 </div>
 
-                <div className="rounded-2xl bg-[#1A2436] border border-white/[0.06] p-5 space-y-2">
+                <div className="rounded-2xl bg-[#1B1518] border border-white/[0.06] p-5 space-y-2">
                   <div className="text-xs font-semibold text-slate-400">إجمالي أرباح الأفلييت والأعضاء</div>
-                  <div className="text-2xl font-extrabold text-[#38BDF8] font-mono-num" dir="ltr">
+                  <div className="text-2xl font-extrabold text-[#F87171] font-mono-num" dir="ltr">
                     {formatUsd(overview?.stats.totalAffiliateProfitsUsd ?? 0)}
                   </div>
                   <div className="text-[11px] text-slate-400">عمولات الترويج وأرباح التداول</div>
                 </div>
 
-                <div className="rounded-2xl bg-[#1A2436] border border-white/[0.06] p-5 space-y-2">
+                <div className="rounded-2xl bg-[#1B1518] border border-white/[0.06] p-5 space-y-2">
                   <div className="text-xs font-semibold text-slate-400">المستخدمون المسجلون</div>
                   <div className="text-2xl font-extrabold text-white font-mono-num">
                     {overview?.stats.totalUsers ?? 0}
@@ -836,7 +836,7 @@ export const DashboardApp: React.FC = () => {
 
               <form
                 onSubmit={handleSaveCashWallet}
-                className="rounded-2xl bg-[#1A2436] border border-white/[0.06] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="rounded-2xl bg-[#1B1518] border border-white/[0.06] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div>
                   <div className="text-xs font-extrabold text-white">
@@ -854,13 +854,13 @@ export const DashboardApp: React.FC = () => {
                     maxLength={24}
                     value={cashWalletInput}
                     onChange={(e) => setCashWalletInput(e.target.value)}
-                    className="h-9 w-44 rounded-xl bg-[#131B28] border border-white/10 px-3 text-xs font-extrabold text-emerald-400 font-mono-num text-center focus:outline-none focus:border-[#2979FF]"
+                    className="h-9 w-44 rounded-xl bg-[#120E10] border border-white/10 px-3 text-xs font-extrabold text-emerald-400 font-mono-num text-center focus:outline-none focus:border-[#DC2626]"
                     dir="ltr"
                   />
                   <button
                     type="submit"
                     disabled={busyActionId === 'save-cash-wallet'}
-                    className="h-9 px-4 rounded-xl bg-[#2979FF] hover:bg-[#1E6BFF] disabled:opacity-50 text-xs font-bold text-white cursor-pointer"
+                    className="h-9 px-4 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-50 text-xs font-bold text-white cursor-pointer"
                   >
                     {busyActionId === 'save-cash-wallet' ? 'جاري الحفظ...' : 'حفظ الرقم'}
                   </button>
@@ -869,7 +869,7 @@ export const DashboardApp: React.FC = () => {
 
               <div className="grid grid-cols-1 xl:grid-cols-5 gap-5">
                 {/* Pending Deposits Quick Action Card */}
-                <div className="xl:col-span-3 rounded-2xl bg-[#1A2436] border border-white/[0.06] overflow-hidden">
+                <div className="xl:col-span-3 rounded-2xl bg-[#1B1518] border border-white/[0.06] overflow-hidden">
                   <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between">
                     <div>
                       <h2 className="text-sm font-extrabold text-white">
@@ -882,7 +882,7 @@ export const DashboardApp: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveTab('deposits')}
-                      className="text-xs font-bold text-[#38BDF8] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#F87171] hover:underline cursor-pointer"
                     >
                       عرض الكل
                     </button>
@@ -915,7 +915,7 @@ export const DashboardApp: React.FC = () => {
                               {tx.promoCode && (
                                 <>
                                   <span className="text-slate-500">·</span>
-                                  <span className="text-[#38BDF8] font-mono-num font-bold">
+                                  <span className="text-[#F87171] font-mono-num font-bold">
                                     كود {tx.promoCode} (+${tx.promoBonusUsd || 5})
                                   </span>
                                 </>
@@ -965,13 +965,13 @@ export const DashboardApp: React.FC = () => {
                 </div>
 
                 {/* Affiliates Profit Snapshot */}
-                <div className="xl:col-span-2 rounded-2xl bg-[#1A2436] border border-white/[0.06] overflow-hidden">
+                <div className="xl:col-span-2 rounded-2xl bg-[#1B1518] border border-white/[0.06] overflow-hidden">
                   <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between">
                     <h2 className="text-sm font-extrabold text-white">أرباح الأفلييت والأعضاء</h2>
                     <button
                       type="button"
                       onClick={() => setActiveTab('affiliates')}
-                      className="text-xs font-bold text-[#38BDF8] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#F87171] hover:underline cursor-pointer"
                     >
                       عرض الكل
                     </button>
@@ -993,7 +993,7 @@ export const DashboardApp: React.FC = () => {
                             </div>
                           </div>
                           <div className="text-left shrink-0 font-mono-num" dir="ltr">
-                            <div className="text-sm font-extrabold text-[#38BDF8]">
+                            <div className="text-sm font-extrabold text-[#F87171]">
                               {formatUsd(row.totalProfitUsd)}
                             </div>
                             <div className="text-[10px] text-slate-400">
@@ -1028,8 +1028,8 @@ export const DashboardApp: React.FC = () => {
                       onClick={() => setDepositFilter(f.id)}
                       className={`h-9 px-4 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                         depositFilter === f.id
-                          ? 'bg-[#2979FF] text-white'
-                          : 'bg-[#1A2436] text-slate-300 hover:bg-[#223045]'
+                          ? 'bg-[#DC2626] text-white'
+                          : 'bg-[#1B1518] text-slate-300 hover:bg-[#271D22]'
                       }`}
                     >
                       {f.label}
@@ -1042,7 +1042,7 @@ export const DashboardApp: React.FC = () => {
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-[#1A2436] border border-white/[0.06] overflow-x-auto">
+              <div className="rounded-2xl bg-[#1B1518] border border-white/[0.06] overflow-x-auto">
                 <table className="w-full text-right border-collapse min-w-[780px]">
                   <thead>
                     <tr className="border-b border-white/[0.06] text-[11px] font-bold text-slate-400">
@@ -1106,7 +1106,7 @@ export const DashboardApp: React.FC = () => {
                               </div>
                             </td>
                             <td className="py-3.5 px-4 font-mono-num">
-                              <div className="text-[#38BDF8] font-bold" dir="ltr">
+                              <div className="text-[#F87171] font-bold" dir="ltr">
                                 +{formatMoney(tx.bonusAmount, tx.currency as AccountCurrency)}
                               </div>
                               {tx.promoCode && (
@@ -1179,8 +1179,8 @@ export const DashboardApp: React.FC = () => {
                     onClick={() => setWithdrawFilter(f.id)}
                     className={`h-9 px-4 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                       withdrawFilter === f.id
-                        ? 'bg-[#2979FF] text-white'
-                        : 'bg-[#1A2436] text-slate-300 hover:bg-[#223045]'
+                        ? 'bg-[#DC2626] text-white'
+                        : 'bg-[#1B1518] text-slate-300 hover:bg-[#271D22]'
                     }`}
                   >
                     {f.label}
@@ -1188,7 +1188,7 @@ export const DashboardApp: React.FC = () => {
                 ))}
               </div>
 
-              <div className="rounded-2xl bg-[#1A2436] border border-white/[0.06] overflow-x-auto">
+              <div className="rounded-2xl bg-[#1B1518] border border-white/[0.06] overflow-x-auto">
                 <table className="w-full text-right border-collapse min-w-[760px]">
                   <thead>
                     <tr className="border-b border-white/[0.06] text-[11px] font-bold text-slate-400">
@@ -1301,7 +1301,7 @@ export const DashboardApp: React.FC = () => {
               {/* Create Promo Form */}
               <form
                 onSubmit={handleCreatePromo}
-                className="rounded-2xl bg-[#1A2436] border border-white/[0.06] p-5 space-y-4 h-fit"
+                className="rounded-2xl bg-[#1B1518] border border-white/[0.06] p-5 space-y-4 h-fit"
               >
                 <div>
                   <h2 className="text-sm font-extrabold text-white">إنشاء وتفعيل بريمو كود جديد</h2>
@@ -1320,7 +1320,7 @@ export const DashboardApp: React.FC = () => {
                     value={newPromoCode}
                     onChange={(e) => setNewPromoCode(e.target.value.toUpperCase())}
                     placeholder="مثال: AHMED5 أو VIP2025"
-                    className="w-full h-10 rounded-xl bg-[#131B28] border border-white/10 px-3.5 text-xs text-white font-mono-num focus:outline-none focus:border-[#2979FF]"
+                    className="w-full h-10 rounded-xl bg-[#120E10] border border-white/10 px-3.5 text-xs text-white font-mono-num focus:outline-none focus:border-[#DC2626]"
                     dir="ltr"
                   />
                 </div>
@@ -1333,7 +1333,7 @@ export const DashboardApp: React.FC = () => {
                     value={newPromoOwnerName}
                     onChange={(e) => setNewPromoOwnerName(e.target.value)}
                     placeholder="مثال: أحمد محمد"
-                    className="w-full h-10 rounded-xl bg-[#131B28] border border-white/10 px-3.5 text-xs text-white focus:outline-none focus:border-[#2979FF]"
+                    className="w-full h-10 rounded-xl bg-[#120E10] border border-white/10 px-3.5 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                   />
                 </div>
 
@@ -1346,7 +1346,7 @@ export const DashboardApp: React.FC = () => {
                     value={newPromoOwnerEmail}
                     onChange={(e) => setNewPromoOwnerEmail(e.target.value)}
                     placeholder="affiliate@gmail.com"
-                    className="w-full h-10 rounded-xl bg-[#131B28] border border-white/10 px-3.5 text-xs text-white font-mono-num focus:outline-none focus:border-[#2979FF]"
+                    className="w-full h-10 rounded-xl bg-[#120E10] border border-white/10 px-3.5 text-xs text-white font-mono-num focus:outline-none focus:border-[#DC2626]"
                     dir="ltr"
                   />
                 </div>
@@ -1360,7 +1360,7 @@ export const DashboardApp: React.FC = () => {
                       step="0.5"
                       value={newPromoBonusUsd}
                       onChange={(e) => setNewPromoBonusUsd(e.target.value)}
-                      className="w-full h-10 rounded-xl bg-[#131B28] border border-white/10 px-3 text-xs text-white font-mono-num focus:outline-none focus:border-[#2979FF]"
+                      className="w-full h-10 rounded-xl bg-[#120E10] border border-white/10 px-3 text-xs text-white font-mono-num focus:outline-none focus:border-[#DC2626]"
                       dir="ltr"
                     />
                   </div>
@@ -1372,7 +1372,7 @@ export const DashboardApp: React.FC = () => {
                       step="0.5"
                       value={newPromoCommissionUsd}
                       onChange={(e) => setNewPromoCommissionUsd(e.target.value)}
-                      className="w-full h-10 rounded-xl bg-[#131B28] border border-white/10 px-3 text-xs text-white font-mono-num focus:outline-none focus:border-[#2979FF]"
+                      className="w-full h-10 rounded-xl bg-[#120E10] border border-white/10 px-3 text-xs text-white font-mono-num focus:outline-none focus:border-[#DC2626]"
                       dir="ltr"
                     />
                   </div>
@@ -1383,7 +1383,7 @@ export const DashboardApp: React.FC = () => {
                     type="checkbox"
                     checked={newPromoActive}
                     onChange={(e) => setNewPromoActive(e.target.checked)}
-                    className="w-4 h-4 accent-[#2979FF]"
+                    className="w-4 h-4 accent-[#DC2626]"
                   />
                   <span>تفعيل الكود مباشرة للعملاء</span>
                 </label>
@@ -1391,7 +1391,7 @@ export const DashboardApp: React.FC = () => {
                 <button
                   type="submit"
                   disabled={busyActionId === 'create-promo'}
-                  className="w-full h-11 rounded-xl bg-[#2979FF] hover:bg-[#1E6BFF] disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full h-11 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>{busyActionId === 'create-promo' ? 'جاري الإنشاء...' : 'إضافة وتفعيل الكود'}</span>
@@ -1399,7 +1399,7 @@ export const DashboardApp: React.FC = () => {
               </form>
 
               {/* Promo Codes List */}
-              <div className="xl:col-span-2 rounded-2xl bg-[#1A2436] border border-white/[0.06] overflow-hidden">
+              <div className="xl:col-span-2 rounded-2xl bg-[#1B1518] border border-white/[0.06] overflow-hidden">
                 <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between">
                   <h2 className="text-sm font-extrabold text-white">
                     الأكواد الترويجية المسجلة ({overview?.promoCodes.length ?? 0})
@@ -1425,7 +1425,7 @@ export const DashboardApp: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => copyText(`code-${p.id}`, p.code, `تم نسخ الكود ${p.code}`)}
-                              className="text-slate-400 hover:text-[#38BDF8] cursor-pointer"
+                              className="text-slate-400 hover:text-[#F87171] cursor-pointer"
                               title="نسخ الكود"
                             >
                               {copiedKey === `code-${p.id}` ? (
@@ -1459,7 +1459,7 @@ export const DashboardApp: React.FC = () => {
                         <div className="flex items-center justify-between sm:justify-end gap-3">
                           <div className="text-left font-mono-num" dir="ltr">
                             <div className="text-xs text-slate-400">أرباح الكود</div>
-                            <div className="text-base font-extrabold text-[#38BDF8]">
+                            <div className="text-base font-extrabold text-[#F87171]">
                               {formatUsd(p.totalAffiliateProfitUsd)}
                             </div>
                           </div>
@@ -1500,16 +1500,16 @@ export const DashboardApp: React.FC = () => {
           {/* ============== AFFILIATES & PROFITS TAB ============== */}
           {activeTab === 'affiliates' && (
             <div className="space-y-4">
-              <div className="rounded-2xl bg-[#1A2436] border border-white/[0.06] p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="rounded-2xl bg-[#1B1518] border border-white/[0.06] p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="text-xs text-slate-300 leading-relaxed">
                   تعرض هذه القائمة جميع شركاء الأفلييت وأصحاب أكواد الترويج والمستخدمين الذين حققوا أرباحاً لتسهيل مراجعة مستحقاتهم وإبلاغهم بقيمة أرباحهم مباشرة.
                 </div>
-                <div className="text-sm font-extrabold text-[#38BDF8] font-mono-num" dir="ltr">
+                <div className="text-sm font-extrabold text-[#F87171] font-mono-num" dir="ltr">
                   الإجمالي: {formatUsd(overview?.stats.totalAffiliateProfitsUsd ?? 0)}
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-[#1A2436] border border-white/[0.06] overflow-x-auto">
+              <div className="rounded-2xl bg-[#1B1518] border border-white/[0.06] overflow-x-auto">
                 <table className="w-full text-right border-collapse min-w-[820px]">
                   <thead>
                     <tr className="border-b border-white/[0.06] text-[11px] font-bold text-slate-400">
@@ -1541,7 +1541,7 @@ export const DashboardApp: React.FC = () => {
                               </div>
                             </td>
                             <td className="py-3.5 px-4 font-mono-num">
-                              <div className="font-bold text-[#38BDF8]">{row.promoCode}</div>
+                              <div className="font-bold text-[#F87171]">{row.promoCode}</div>
                               <div className="text-[11px] text-slate-400">
                                 {row.usageCount} إحالة ناجحة
                               </div>
@@ -1574,7 +1574,7 @@ export const DashboardApp: React.FC = () => {
                                       `تم نسخ تقرير أرباح ${row.name} لإرساله له`
                                     )
                                   }
-                                  className="h-8 px-3 rounded-lg bg-[#223045] hover:bg-[#2A3B55] text-xs font-bold text-[#38BDF8] flex items-center gap-1.5 cursor-pointer"
+                                  className="h-8 px-3 rounded-lg bg-[#271D22] hover:bg-[#33252C] text-xs font-bold text-[#F87171] flex items-center gap-1.5 cursor-pointer"
                                 >
                                   {copiedKey === `rep-${row.key}` ? (
                                     <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -1593,7 +1593,7 @@ export const DashboardApp: React.FC = () => {
                                         setNextLeague(found.leagueLevel);
                                       }
                                     }}
-                                    className="h-8 px-3 rounded-lg bg-[#2979FF]/20 hover:bg-[#2979FF]/30 text-xs font-bold text-white cursor-pointer"
+                                    className="h-8 px-3 rounded-lg bg-[#DC2626]/20 hover:bg-[#DC2626]/30 text-xs font-bold text-white cursor-pointer"
                                   >
                                     تعديل الرصيد
                                   </button>
@@ -1612,7 +1612,7 @@ export const DashboardApp: React.FC = () => {
 
           {/* ============== USERS TAB ============== */}
           {activeTab === 'users' && (
-            <div className="rounded-2xl bg-[#1A2436] border border-white/[0.06] overflow-x-auto">
+            <div className="rounded-2xl bg-[#1B1518] border border-white/[0.06] overflow-x-auto">
               <table className="w-full text-right border-collapse min-w-[820px]">
                 <thead>
                   <tr className="border-b border-white/[0.06] text-[11px] font-bold text-slate-400">
@@ -1644,7 +1644,7 @@ export const DashboardApp: React.FC = () => {
                         <td className="py-3.5 px-4 font-mono-num">
                           <span className="text-slate-200 uppercase">{u.provider}</span>
                           <span className="text-slate-500"> · </span>
-                          <span className="text-[#38BDF8] font-bold">{u.accountCurrency}</span>
+                          <span className="text-[#F87171] font-bold">{u.accountCurrency}</span>
                         </td>
                         <td className="py-3.5 px-4 font-mono-num font-extrabold text-emerald-400" dir="ltr">
                           {formatMoney(u.realBalance, u.accountCurrency)}
@@ -1652,7 +1652,7 @@ export const DashboardApp: React.FC = () => {
                         <td className="py-3.5 px-4 font-mono-num text-amber-300" dir="ltr">
                           {formatMoney(u.demoBalance, u.accountCurrency)}
                         </td>
-                        <td className="py-3.5 px-4 font-mono-num text-[#38BDF8]" dir="ltr">
+                        <td className="py-3.5 px-4 font-mono-num text-[#F87171]" dir="ltr">
                           {formatUsd(u.affiliateEarningsUsd)}
                         </td>
                         <td className="py-3.5 px-4 font-mono-num font-bold text-slate-300">
@@ -1667,7 +1667,7 @@ export const DashboardApp: React.FC = () => {
                               setDeltaReal('');
                               setDeltaAffiliateUsd('');
                             }}
-                            className="h-8 px-3 rounded-lg bg-[#223045] hover:bg-[#2979FF] text-xs font-bold text-white cursor-pointer transition-colors"
+                            className="h-8 px-3 rounded-lg bg-[#271D22] hover:bg-[#DC2626] text-xs font-bold text-white cursor-pointer transition-colors"
                           >
                             تعديل الرصيد
                           </button>
@@ -1682,7 +1682,7 @@ export const DashboardApp: React.FC = () => {
 
           {/* ============== TRADES TAB ============== */}
           {activeTab === 'trades' && (
-            <div className="rounded-2xl bg-[#1A2436] border border-white/[0.06] overflow-x-auto">
+            <div className="rounded-2xl bg-[#1B1518] border border-white/[0.06] overflow-x-auto">
               <table className="w-full text-right border-collapse min-w-[780px]">
                 <thead>
                   <tr className="border-b border-white/[0.06] text-[11px] font-bold text-slate-400">
@@ -1764,7 +1764,7 @@ export const DashboardApp: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleConfirmReject}
-            className="w-full max-w-md rounded-2xl bg-[#1A2436] border border-white/10 p-5 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-[#1B1518] border border-white/10 p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-extrabold text-white">
@@ -1791,7 +1791,7 @@ export const DashboardApp: React.FC = () => {
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="مثال: لم يصل التحويل للمحفظة أو البيانات غير مطابقة"
-                className="w-full h-11 rounded-xl bg-[#131B28] border border-white/10 px-3.5 text-xs text-white focus:outline-none focus:border-rose-500"
+                className="w-full h-11 rounded-xl bg-[#120E10] border border-white/10 px-3.5 text-xs text-white focus:outline-none focus:border-rose-500"
               />
             </div>
             <div className="flex justify-end gap-2">
@@ -1801,7 +1801,7 @@ export const DashboardApp: React.FC = () => {
                   setRejectModal(null);
                   setRejectReason('');
                 }}
-                className="h-10 px-4 rounded-xl bg-[#223045] text-xs font-bold text-slate-200 cursor-pointer"
+                className="h-10 px-4 rounded-xl bg-[#271D22] text-xs font-bold text-slate-200 cursor-pointer"
               >
                 إلغاء
               </button>
@@ -1822,7 +1822,7 @@ export const DashboardApp: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleAdjustUserSubmit}
-            className="w-full max-w-md rounded-2xl bg-[#1A2436] border border-white/10 p-5 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-[#1B1518] border border-white/10 p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <div>
@@ -1848,7 +1848,7 @@ export const DashboardApp: React.FC = () => {
                 value={deltaReal}
                 onChange={(e) => setDeltaReal(e.target.value)}
                 placeholder="مثال: 500 أو -100"
-                className="w-full h-10 rounded-xl bg-[#131B28] border border-white/10 px-3.5 text-xs text-white font-mono-num focus:outline-none focus:border-[#2979FF]"
+                className="w-full h-10 rounded-xl bg-[#120E10] border border-white/10 px-3.5 text-xs text-white font-mono-num focus:outline-none focus:border-[#DC2626]"
                 dir="ltr"
               />
             </div>
@@ -1863,7 +1863,7 @@ export const DashboardApp: React.FC = () => {
                 value={deltaAffiliateUsd}
                 onChange={(e) => setDeltaAffiliateUsd(e.target.value)}
                 placeholder="مثال: 25"
-                className="w-full h-10 rounded-xl bg-[#131B28] border border-white/10 px-3.5 text-xs text-white font-mono-num focus:outline-none focus:border-[#2979FF]"
+                className="w-full h-10 rounded-xl bg-[#120E10] border border-white/10 px-3.5 text-xs text-white font-mono-num focus:outline-none focus:border-[#DC2626]"
                 dir="ltr"
               />
             </div>
@@ -1873,7 +1873,7 @@ export const DashboardApp: React.FC = () => {
               <select
                 value={nextLeague}
                 onChange={(e) => setNextLeague(e.target.value as UserProfile['leagueLevel'])}
-                className="w-full h-10 rounded-xl bg-[#131B28] border border-white/10 px-3 text-xs text-white font-mono-num focus:outline-none focus:border-[#2979FF]"
+                className="w-full h-10 rounded-xl bg-[#120E10] border border-white/10 px-3 text-xs text-white font-mono-num focus:outline-none focus:border-[#DC2626]"
               >
                 <option value="NEWBIE">NEWBIE</option>
                 <option value="BRONZE">BRONZE</option>
@@ -1887,14 +1887,14 @@ export const DashboardApp: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setAdjustUser(null)}
-                className="h-10 px-4 rounded-xl bg-[#223045] text-xs font-bold text-slate-200 cursor-pointer"
+                className="h-10 px-4 rounded-xl bg-[#271D22] text-xs font-bold text-slate-200 cursor-pointer"
               >
                 إلغاء
               </button>
               <button
                 type="submit"
                 disabled={busyActionId === adjustUser.id}
-                className="h-10 px-4 rounded-xl bg-[#2979FF] hover:bg-[#1E6BFF] text-xs font-bold text-white cursor-pointer"
+                className="h-10 px-4 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-xs font-bold text-white cursor-pointer"
               >
                 حفظ التعديلات
               </button>

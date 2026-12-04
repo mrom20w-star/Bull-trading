@@ -7,18 +7,42 @@ import {
   LineChart,
   Minus,
   Plus,
+  Zap,
 } from 'lucide-react';
-import { formatShortMoney } from '../lib/currency';
-import type { Asset, ChartType, FloatingTrader, TickPoint, Trade } from '../types';
+import { formatMoney } from '../lib/currency';
+import type {
+  AccountCurrency,
+  Asset,
+  ChartType,
+  FloatingTrader,
+  TickPoint,
+  Trade,
+} from '../types';
+
+export interface SettledPopup {
+  id: string;
+  profit: number;
+  amount: number;
+  currency: AccountCurrency;
+  exitPrice: number;
+  exitTime: number;
+  isWin: boolean;
+  isTie?: boolean;
+}
 
 interface TradingChartProps {
   asset: Asset;
   history: TickPoint[];
   openTrades: Trade[];
+  settledPopups: SettledPopup[];
   durationSec: number;
+  tradeAmount: number;
+  currency: AccountCurrency;
   showSocialAvatars: boolean;
+  showSignals: boolean;
   chartType: ChartType;
   onChangeChartType: (type: ChartType) => void;
+  onToggleSignals: () => void;
   onOpenSidePanel: () => void;
   sidePanelOpen: boolean;
 }
@@ -26,14 +50,14 @@ interface TradingChartProps {
 const SIMULATED_TRADERS: FloatingTrader[] = [
   {
     id: 't1',
-    name: 'أحمد',
-    initials: 'أ',
+    name: 'فهد',
+    initials: 'ف',
     avatarBg: '#10B981',
     direction: 'call',
     amount: 95.5,
-    profitDelta: 30,
+    profitDelta: 18,
     priceOffset: -0.35,
-    timeOffsetMs: 14000,
+    timeOffsetMs: 11000,
   },
   {
     id: 't2',
@@ -42,9 +66,9 @@ const SIMULATED_TRADERS: FloatingTrader[] = [
     avatarBg: '#8B5CF6',
     direction: 'call',
     amount: 95.5,
-    profitDelta: 18,
+    profitDelta: 52,
     priceOffset: -0.18,
-    timeOffsetMs: 28000,
+    timeOffsetMs: 24000,
   },
   {
     id: 't3',
@@ -53,9 +77,9 @@ const SIMULATED_TRADERS: FloatingTrader[] = [
     avatarBg: '#0EA5E9',
     direction: 'put',
     amount: 50,
-    profitDelta: 7,
+    profitDelta: 25,
     priceOffset: 0.25,
-    timeOffsetMs: 42000,
+    timeOffsetMs: 39000,
   },
   {
     id: 't4',
@@ -64,27 +88,134 @@ const SIMULATED_TRADERS: FloatingTrader[] = [
     avatarBg: '#EC4899',
     direction: 'call',
     amount: 120,
-    profitDelta: 25,
+    profitDelta: 146,
     priceOffset: -0.45,
-    timeOffsetMs: 56000,
+    timeOffsetMs: 55000,
   },
 ];
+
+export type SignalStrength = 'strong_buy' | 'buy' | 'neutral' | 'sell' | 'strong_sell';
+
+export function analyzeTechnicalSignal(points: TickPoint[]): {
+  signal: SignalStrength;
+  labelAr: string;
+  buyPct: number;
+  rsi: number;
+  emaFastSeries: number[];
+  emaSlowSeries: number[];
+  crossovers: Array<{ index: number; time: number; price: number; type: 'call' | 'put' }>;
+} {
+  if (points.length < 10) {
+    return {
+      signal: 'neutral',
+      labelAr: 'محايد',
+      buyPct: 50,
+      rsi: 50,
+      emaFastSeries: points.map((p) => p.price),
+      emaSlowSeries: points.map((p) => p.price),
+      crossovers: [],
+    };
+  }
+
+  const kFast = 2 / (8 + 1);
+  const kSlow = 2 / (21 + 1);
+  let emaFast = points[0].price;
+  let emaSlow = points[0].price;
+  const emaFastSeries: number[] = [];
+  const emaSlowSeries: number[] = [];
+  const crossovers: Array<{ index: number; time: number; price: number; type: 'call' | 'put' }> = [];
+
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i].price;
+    const prevDiff = emaFast - emaSlow;
+    emaFast = p * kFast + emaFast * (1 - kFast);
+    emaSlow = p * kSlow + emaSlow * (1 - kSlow);
+    emaFastSeries.push(emaFast);
+    emaSlowSeries.push(emaSlow);
+
+    if (i > 12) {
+      const currDiff = emaFast - emaSlow;
+      if (prevDiff <= 0 && currDiff > 0) {
+        crossovers.push({ index: i, time: points[i].time, price: p, type: 'call' });
+      } else if (prevDiff >= 0 && currDiff < 0) {
+        crossovers.push({ index: i, time: points[i].time, price: p, type: 'put' });
+      }
+    }
+  }
+
+  // RSI-14 over tail
+  const period = Math.min(14, points.length - 1);
+  let gains = 0;
+  let losses = 0;
+  for (let i = points.length - period; i < points.length; i++) {
+    const diff = points[i].price - points[i - 1].price;
+    if (diff > 0) gains += diff;
+    else losses += Math.abs(diff);
+  }
+  const avgGain = gains / period;
+  const avgLoss = losses / period;
+  const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
+  const rsi = Math.round(100 - 100 / (1 + rs));
+
+  const lastFast = emaFastSeries[emaFastSeries.length - 1];
+  const lastSlow = emaSlowSeries[emaSlowSeries.length - 1];
+  const latest = points[points.length - 1].price;
+  const momentum = latest > lastFast ? 1 : -1;
+  const trendDir = lastFast > lastSlow ? 1 : -1;
+
+  let score = trendDir * 2 + momentum;
+  if (rsi >= 60) score += 1;
+  else if (rsi <= 40) score -= 1;
+
+  const buyPct = Math.max(18, Math.min(88, Math.round(50 + score * 9 + (rsi - 50) * 0.25)));
+
+  let signal: SignalStrength = 'neutral';
+  let labelAr = 'محايد';
+  if (score >= 3) {
+    signal = 'strong_buy';
+    labelAr = 'شراء قوي';
+  } else if (score >= 1) {
+    signal = 'buy';
+    labelAr = 'شراء';
+  } else if (score <= -3) {
+    signal = 'strong_sell';
+    labelAr = 'بيع قوي';
+  } else if (score <= -1) {
+    signal = 'sell';
+    labelAr = 'بيع';
+  }
+
+  return {
+    signal,
+    labelAr,
+    buyPct,
+    rsi,
+    emaFastSeries,
+    emaSlowSeries,
+    crossovers: crossovers.slice(-6),
+  };
+}
 
 export const TradingChart: React.FC<TradingChartProps> = ({
   asset,
   history,
   openTrades,
+  settledPopups,
   durationSec,
+  tradeAmount,
+  currency,
   showSocialAvatars,
+  showSignals,
   chartType,
   onChangeChartType,
+  onToggleSignals,
   onOpenSidePanel,
   sidePanelOpen,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const [visibleWindowMs, setVisibleWindowMs] = useState<number>(90_000);
+  const [visibleWindowMs, setVisibleWindowMs] = useState<number>(65_000);
   const [panOffsetMs, setPanOffsetMs] = useState<number>(0);
   const [showTypeMenu, setShowTypeMenu] = useState(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -96,7 +227,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
   });
 
   useEffect(() => {
-    const id = setInterval(() => setNowMs(Date.now()), 250);
+    const id = setInterval(() => setNowMs(Date.now()), 200);
     return () => clearInterval(id);
   }, []);
 
@@ -104,6 +235,8 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     if (history.length === 0) return asset.basePrice;
     return history[history.length - 1].price;
   }, [history, asset.basePrice]);
+
+  const techAnalysis = useMemo(() => analyzeTechnicalSignal(history), [history]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -124,28 +257,26 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Clear canvas with deep dark navy gradient
+    // Background
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    bgGrad.addColorStop(0, '#182231');
-    bgGrad.addColorStop(1, '#141D2A');
+    bgGrad.addColorStop(0, '#181316');
+    bgGrad.addColorStop(1, '#120E10');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
-    const padTop = 26;
+    const padTop = 36;
     const padBottom = 32;
     const padLeft = 86;
     const padRight = 24;
     const plotW = Math.max(100, width - padLeft - padRight);
     const plotH = Math.max(100, height - padTop - padBottom);
 
-    // Time domain: current time sits at ~72% across the chart when panOffsetMs == 0 so future expiration line is visible
-    const futureSpaceMs = Math.max(durationSec * 1000 * 1.15, visibleWindowMs * 0.28);
+    const futureSpaceMs = Math.max(durationSec * 1000 * 1.4, visibleWindowMs * 0.28);
     const rightTime = nowMs + futureSpaceMs - panOffsetMs;
     const leftTime = rightTime - visibleWindowMs;
 
     const timeToX = (t: number) => padLeft + ((t - leftTime) / (rightTime - leftTime)) * plotW;
 
-    // Filter visible ticks (with small margin)
     const visibleTicks = history.filter(
       (pt) => pt.time >= leftTime - 5000 && pt.time <= rightTime + 5000
     );
@@ -168,13 +299,13 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       maxP = asset.basePrice * 1.001;
     }
     const rawRange = Math.max(maxP - minP, asset.volatility * 8);
-    minP -= rawRange * 0.22;
-    maxP += rawRange * 0.22;
+    minP -= rawRange * 0.24;
+    maxP += rawRange * 0.24;
 
     const priceToY = (p: number) =>
       padTop + (1 - (p - minP) / Math.max(1e-9, maxP - minP)) * plotH;
 
-    // 1. Subtle Grid Lines & Axis Labels
+    // 1. Grid Lines & Axis Labels
     ctx.lineWidth = 1;
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
     ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
@@ -214,7 +345,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       ctx.fillText(label, x, height - padBottom + 8);
     }
 
-    // 2. Expiration Vertical Line (Orange/Amber)
+    // 2. Expiration Vertical Line (Amber/Orange Flag)
     const expTime = nowMs + durationSec * 1000;
     const expX = timeToX(expTime);
     if (expX >= padLeft && expX <= width - padRight) {
@@ -226,7 +357,6 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       ctx.lineTo(expX, height - padBottom);
       ctx.stroke();
 
-      // Small flag icon at top of expiration line
       ctx.fillStyle = '#F59E0B';
       ctx.beginPath();
       ctx.arc(expX, padTop + 8, 3.5, 0, Math.PI * 2);
@@ -237,7 +367,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     // 3. Draw Price Series (Area / Line / Candles)
     if (pointsToScale.length >= 2) {
       if (chartType === 'candles') {
-        const candleBucketMs = Math.max(3000, Math.round(visibleWindowMs / 28));
+        const candleBucketMs = Math.max(2000, Math.round(visibleWindowMs / 28));
         const buckets = new Map<
           number,
           { time: number; open: number; high: number; low: number; close: number }
@@ -291,7 +421,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
           if (idx === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         });
-        ctx.strokeStyle = '#3B82F6';
+        ctx.strokeStyle = '#EF4444';
         ctx.lineWidth = 2.4;
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
@@ -304,14 +434,78 @@ export const TradingChart: React.FC<TradingChartProps> = ({
           ctx.lineTo(timeToX(firstPt.time), height - padBottom);
           ctx.closePath();
           const areaGrad = ctx.createLinearGradient(0, padTop, 0, height - padBottom);
-          areaGrad.addColorStop(0, 'rgba(41, 121, 255, 0.34)');
-          areaGrad.addColorStop(0.75, 'rgba(41, 121, 255, 0.06)');
-          areaGrad.addColorStop(1, 'rgba(41, 121, 255, 0)');
+          areaGrad.addColorStop(0, 'rgba(239, 68, 68, 0.34)');
+          areaGrad.addColorStop(0.75, 'rgba(239, 68, 68, 0.06)');
+          areaGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
           ctx.fillStyle = areaGrad;
           ctx.fill();
         }
         ctx.restore();
       }
+    }
+
+    // 3B. Technical Signals Overlay (EMA-8, EMA-21 + Signal Crossover Arrows)
+    if (showSignals && history.length >= 12) {
+      ctx.save();
+      // Draw EMA-8 (Amber/Cyan)
+      ctx.beginPath();
+      let startedFast = false;
+      history.forEach((pt, idx) => {
+        if (pt.time < leftTime - 5000 || pt.time > rightTime + 5000) return;
+        const x = timeToX(pt.time);
+        const y = priceToY(techAnalysis.emaFastSeries[idx] ?? pt.price);
+        if (!startedFast) {
+          ctx.moveTo(x, y);
+          startedFast = true;
+        } else {
+          ctx.lineTo(x, y);
+        }
+      });
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Draw EMA-21 (Purple)
+      ctx.beginPath();
+      let startedSlow = false;
+      history.forEach((pt, idx) => {
+        if (pt.time < leftTime - 5000 || pt.time > rightTime + 5000) return;
+        const x = timeToX(pt.time);
+        const y = priceToY(techAnalysis.emaSlowSeries[idx] ?? pt.price);
+        if (!startedSlow) {
+          ctx.moveTo(x, y);
+          startedSlow = true;
+        } else {
+          ctx.lineTo(x, y);
+        }
+      });
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.7)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Draw Crossover Signal Badges directly on chart
+      for (const cross of techAnalysis.crossovers) {
+        if (cross.time < leftTime || cross.time > rightTime) continue;
+        const cx = timeToX(cross.time);
+        const cy = priceToY(cross.price);
+        if (cx < padLeft + 10 || cx > width - padRight - 10) continue;
+
+        const isCall = cross.type === 'call';
+        const badgeColor = isCall ? '#10B981' : '#EF4444';
+        const offsetY = isCall ? cy + 20 : cy - 20;
+
+        ctx.fillStyle = badgeColor;
+        ctx.beginPath();
+        ctx.roundRect(cx - 21, offsetY - 9, 42, 18, 5);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = "700 9px 'Cairo', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isCall ? '▲ شراء' : '▼ بيع', cx, offsetY + 0.5);
+      }
+      ctx.restore();
     }
 
     // 4. Current Price Horizontal Line & Tip Glow
@@ -320,16 +514,15 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     const tipX = timeToX(tipTime);
 
     ctx.save();
-    ctx.strokeStyle = 'rgba(96, 165, 250, 0.5)';
+    ctx.strokeStyle = 'rgba(248, 113, 113, 0.5)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(padLeft, currentY);
     ctx.lineTo(width - padRight, currentY);
     ctx.stroke();
 
-    // Glowing live tip dot
     if (tipX >= padLeft && tipX <= width - padRight) {
-      ctx.fillStyle = 'rgba(59, 130, 246, 0.25)';
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
       ctx.beginPath();
       ctx.arc(tipX, currentY, 10, 0, Math.PI * 2);
       ctx.fill();
@@ -339,19 +532,36 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       ctx.arc(tipX, currentY, 4.2, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = '#3B82F6';
+      ctx.strokeStyle = '#EF4444';
       ctx.lineWidth = 2;
       ctx.stroke();
     }
     ctx.restore();
 
-    // 5. Current Price Pill on Left Axis
+    // 5. Current Price Pill + Stacked Payout Return Badges on Left Axis (matching video)
     const pillW = 76;
     const pillH = 22;
     const pillX = 6;
-    const pillY = Math.max(padTop, Math.min(height - padBottom - pillH, currentY - pillH / 2));
+    const pillY = Math.max(padTop + 18, Math.min(height - padBottom - pillH - 18, currentY - pillH / 2));
+
+    const expectedReturn = tradeAmount + (tradeAmount * asset.payout) / 100;
+    const returnText = formatMoney(expectedReturn, currency, 2);
+
     ctx.save();
-    ctx.fillStyle = '#2979FF';
+    // Green potential Call return above current price pill (as in video 00:19)
+    ctx.fillStyle = '#10B981';
+    ctx.font = "700 10px 'IBM Plex Mono', monospace";
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(returnText, padLeft + 6, pillY + 6);
+
+    // Red potential Put return below current price pill
+    ctx.fillStyle = '#EF4444';
+    ctx.textBaseline = 'top';
+    ctx.fillText(returnText, padLeft + 6, pillY + pillH - 6);
+
+    // Main Price Pill
+    ctx.fillStyle = '#DC2626';
     ctx.beginPath();
     ctx.roundRect(pillX, pillY, pillW, pillH, 6);
     ctx.fill();
@@ -362,12 +572,11 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     ctx.fillText(latestPrice.toFixed(asset.decimals), pillX + pillW / 2, pillY + pillH / 2 + 0.5);
     ctx.restore();
 
-    // 6. Floating Simulated Trader Avatars on Chart (matching video)
+    // 6. Floating Simulated Trader Avatars on Chart
     if (showSocialAvatars && chartType !== 'candles') {
       for (const trader of SIMULATED_TRADERS) {
         const targetTime = nowMs - trader.timeOffsetMs;
         if (targetTime < leftTime || targetTime > tipTime) continue;
-        // Find nearest tick
         let nearest = pointsToScale[0];
         let bestDiff = Infinity;
         for (const pt of pointsToScale) {
@@ -383,7 +592,6 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         if (tx < padLeft + 16 || tx > width - padRight - 16) continue;
 
         ctx.save();
-        // Connector stem
         const avatarY = ty - 24;
         ctx.strokeStyle = trader.direction === 'call' ? '#10B981' : '#EF4444';
         ctx.lineWidth = 1.5;
@@ -392,13 +600,11 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         ctx.lineTo(tx, avatarY + 11);
         ctx.stroke();
 
-        // Dot on curve
         ctx.fillStyle = trader.direction === 'call' ? '#10B981' : '#EF4444';
         ctx.beginPath();
         ctx.arc(tx, ty, 3.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Avatar circle
         ctx.fillStyle = trader.avatarBg;
         ctx.beginPath();
         ctx.arc(tx, avatarY, 12, 0, Math.PI * 2);
@@ -413,15 +619,15 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         ctx.textBaseline = 'middle';
         ctx.fillText(trader.initials, tx, avatarY + 0.5);
 
-        // +Profit label below dot
         ctx.fillStyle = '#94A3B8';
         ctx.font = "700 10px 'IBM Plex Mono', monospace";
-        ctx.fillText(`+${trader.profitDelta}`, tx, ty + 14);
+        const deltaPrefix = currency === 'SAR' ? 'SR ' : currency === 'EGP' ? 'EGP ' : '$';
+        ctx.fillText(`+${deltaPrefix}${trader.profitDelta}`, tx, ty + 14);
         ctx.restore();
       }
     }
 
-    // 7. User's Open Trades Overlay Lines & Badges
+    // 7. User's Open Trades Overlay Lines & Badges (matching video)
     const assetOpenTrades = openTrades.filter((t) => t.assetId === asset.id && t.status === 'open');
     for (const tr of assetOpenTrades) {
       const entryY = priceToY(tr.entryPrice);
@@ -432,62 +638,110 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       const lineColor = isCall ? '#10B981' : '#EF4444';
 
       ctx.save();
-      ctx.setLineDash([5, 4]);
       ctx.strokeStyle = lineColor;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(openX, entryY);
-      ctx.lineTo(Math.max(openX + 40, closeX), entryY);
+      ctx.lineTo(Math.max(openX + 48, closeX), entryY);
       ctx.stroke();
-      ctx.setLineDash([]);
 
-      // Entry node
-      ctx.fillStyle = lineColor;
+      // Entry node glow
+      ctx.fillStyle = isCall ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)';
       ctx.beginPath();
-      ctx.arc(openX, entryY, 5, 0, Math.PI * 2);
+      ctx.arc(openX, entryY, 8, 0, Math.PI * 2);
       ctx.fill();
 
-      // Trade tag pill
+      ctx.fillStyle = lineColor;
+      ctx.beginPath();
+      ctx.arc(openX, entryY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Amount tag right at entry node (e.g. $50.00) + countdown
       const secsLeft = Math.max(0, Math.ceil((tr.expiresAt - nowMs) / 1000));
-      const potentialWin = (tr.amount * tr.payoutPct) / 100;
-      const cur = tr.currency || 'USD';
-      const labelText = `${isCall ? '▲' : '▼'} ${formatShortMoney(tr.amount, cur)} · ${secsLeft}s · ${
-        inProfit ? `+${formatShortMoney(potentialWin, cur)}` : '0'
-      }`;
-      const tagW = 158;
+      const cur = tr.currency || currency;
+      const potentialTotal = tr.amount + (tr.amount * tr.payoutPct) / 100;
+      const labelText = `${isCall ? '▲' : '▼'} ${formatMoney(tr.amount, cur, 2)} · ${secsLeft}s`;
+      const tagW = 118;
       const tagH = 22;
       const tagX = Math.min(width - padRight - tagW - 4, openX + 8);
       const tagY = Math.max(padTop + 4, entryY - tagH - 6);
 
-      ctx.fillStyle = inProfit ? '#059669' : '#DC2626';
+      ctx.fillStyle = '#0F172A';
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.roundRect(tagX, tagY, tagW, tagH, 6);
       ctx.fill();
+      ctx.stroke();
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = "700 10px 'IBM Plex Mono', monospace";
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(labelText, tagX + tagW / 2, tagY + tagH / 2 + 0.5);
+
+      if (inProfit) {
+        ctx.fillStyle = '#10B981';
+        ctx.font = "700 10px 'IBM Plex Mono', monospace";
+        ctx.textAlign = 'left';
+        ctx.fillText(`+${formatMoney(potentialTotal, cur, 2)}`, tagX + tagW + 6, tagY + tagH / 2 + 0.5);
+      }
+      ctx.restore();
+    }
+
+    // 8. Floating Win/Loss Settled Popups (matching video +$95.00, +$484.50, etc.)
+    for (const pop of settledPopups) {
+      const age = nowMs - pop.exitTime;
+      if (age < 0 || age > 3600) continue;
+      const progress = age / 3600;
+      const alpha = progress < 0.75 ? 1 : Math.max(0, 1 - (progress - 0.75) / 0.25);
+      const riseY = progress * 46;
+      const baseX = Math.min(width - padRight - 70, Math.max(padLeft + 60, tipX - 10));
+      const baseY = Math.max(padTop + 26, priceToY(pop.exitPrice) - 18 - riseY);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const totalWinReturn = pop.amount + pop.profit;
+      const text = pop.isTie
+        ? `=${formatMoney(pop.amount, pop.currency, 2)}`
+        : pop.isWin
+        ? `+${formatMoney(totalWinReturn, pop.currency, 2)}`
+        : `-${formatMoney(pop.amount, pop.currency, 2)}`;
+
+      ctx.fillStyle = pop.isWin ? '#10B981' : pop.isTie ? '#64748B' : '#EF4444';
+      ctx.beginPath();
+      ctx.roundRect(baseX - 48, baseY - 13, 96, 26, 8);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = "800 11px 'IBM Plex Mono', monospace";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, baseX, baseY + 0.5);
       ctx.restore();
     }
   }, [
     history,
     openTrades,
+    settledPopups,
     asset,
     durationSec,
+    tradeAmount,
+    currency,
     latestPrice,
     nowMs,
     visibleWindowMs,
     panOffsetMs,
     showSocialAvatars,
+    showSignals,
+    techAnalysis,
     chartType,
   ]);
 
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     e.preventDefault();
     const factor = e.deltaY > 0 ? 1.15 : 0.87;
-    setVisibleWindowMs((prev) => Math.max(30_000, Math.min(300_000, Math.round(prev * factor))));
+    setVisibleWindowMs((prev) => Math.max(25_000, Math.min(300_000, Math.round(prev * factor))));
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -511,6 +765,9 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     dragStateRef.current.active = false;
   };
 
+  const isBuySignal = techAnalysis.signal === 'buy' || techAnalysis.signal === 'strong_buy';
+  const isSellSignal = techAnalysis.signal === 'sell' || techAnalysis.signal === 'strong_sell';
+
   return (
     <div
       ref={containerRef}
@@ -523,7 +780,38 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     >
       <canvas ref={canvasRef} className="block w-full h-full" />
 
-      {/* Right-side floating vertical toolbar (matching Video 1) */}
+      {/* Live Chart Signals Badge (Top-Right inside chart) */}
+      {showSignals && (
+        <div
+          className="absolute top-2.5 right-3 z-10 flex items-center gap-2 rounded-xl bg-[#21191D]/90 backdrop-blur-md border border-white/10 px-2.5 py-1.5 shadow-lg"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <Zap
+            className={`w-3.5 h-3.5 ${
+              isBuySignal ? 'text-emerald-400' : isSellSignal ? 'text-rose-400' : 'text-amber-400'
+            }`}
+          />
+          <div className="flex items-center gap-1.5 text-[11px] font-bold">
+            <span className="text-slate-400">الإشارة:</span>
+            <span
+              className={
+                isBuySignal
+                  ? 'text-emerald-400'
+                  : isSellSignal
+                  ? 'text-rose-400'
+                  : 'text-amber-300'
+              }
+            >
+              {techAnalysis.labelAr}
+            </span>
+          </div>
+          <span className="text-[10px] text-slate-300 font-mono-num border-r border-white/10 pr-2">
+            RSI {techAnalysis.rsi} · {techAnalysis.buyPct}%
+          </span>
+        </div>
+      )}
+
+      {/* Right-side floating vertical toolbar */}
       <div
         className="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-10"
         onPointerDown={(e) => e.stopPropagation()}
@@ -531,17 +819,17 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         <button
           type="button"
           onClick={onOpenSidePanel}
-          className="h-9 w-9 rounded-full bg-[#223045]/90 hover:bg-[#2C3E58] border border-white/10 flex items-center justify-center text-slate-200 shadow-md transition-colors cursor-pointer lg:hidden"
+          className="h-9 w-9 rounded-full bg-[#271D22]/90 hover:bg-[#33252C] border border-white/10 flex items-center justify-center text-slate-200 shadow-md transition-colors cursor-pointer lg:hidden"
           title="الصفقات والتداول الاجتماعي"
           aria-label="فتح لوحة الصفقات"
         >
           <ChevronLeft className={`w-4 h-4 transition-transform ${sidePanelOpen ? 'rotate-180' : ''}`} />
         </button>
 
-        <div className="flex flex-col gap-1.5 bg-[#223045]/85 backdrop-blur-md border border-white/10 rounded-2xl p-1 shadow-lg">
+        <div className="flex flex-col gap-1.5 bg-[#271D22]/85 backdrop-blur-md border border-white/10 rounded-2xl p-1 shadow-lg">
           <button
             type="button"
-            onClick={() => setVisibleWindowMs((w) => Math.max(30_000, Math.round(w * 0.78)))}
+            onClick={() => setVisibleWindowMs((w) => Math.max(25_000, Math.round(w * 0.78)))}
             className="h-8 w-8 rounded-xl hover:bg-white/10 flex items-center justify-center text-slate-300 transition-colors cursor-pointer"
             title="تكبير المخطط"
             aria-label="تكبير"
@@ -561,7 +849,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
             type="button"
             onClick={() => {
               setPanOffsetMs(0);
-              setVisibleWindowMs(90_000);
+              setVisibleWindowMs(65_000);
             }}
             className="h-8 w-8 rounded-xl hover:bg-white/10 flex items-center justify-center text-slate-300 transition-colors cursor-pointer"
             title="العودة للسعر المباشر"
@@ -571,26 +859,41 @@ export const TradingChart: React.FC<TradingChartProps> = ({
           </button>
         </div>
 
+        {/* Technical Signals Toggle Button */}
+        <button
+          type="button"
+          onClick={onToggleSignals}
+          className={`h-10 w-10 rounded-xl border flex items-center justify-center shadow-lg transition-colors cursor-pointer ${
+            showSignals
+              ? 'bg-[#DC2626] border-red-400 text-white'
+              : 'bg-[#271D22]/90 hover:bg-[#33252C] border-white/10 text-slate-300'
+          }`}
+          title="إشارات التداول الفنية"
+          aria-label="تشغيل أو إيقاف الإشارات"
+        >
+          <Zap className="w-4 h-4" />
+        </button>
+
         {/* Chart Type Selector */}
         <div className="relative">
           <button
             type="button"
             onClick={() => setShowTypeMenu((s) => !s)}
-            className="h-10 w-10 rounded-xl bg-[#223045]/90 hover:bg-[#2C3E58] border border-white/10 flex items-center justify-center text-slate-200 shadow-lg transition-colors cursor-pointer"
+            className="h-10 w-10 rounded-xl bg-[#271D22]/90 hover:bg-[#33252C] border border-white/10 flex items-center justify-center text-slate-200 shadow-lg transition-colors cursor-pointer"
             title="نوع المخطط"
             aria-label="تغيير نوع الرسم البياني"
           >
             {chartType === 'candles' ? (
-              <CandlestickChart className="w-4 h-4 text-[#3B82F6]" />
+              <CandlestickChart className="w-4 h-4 text-[#EF4444]" />
             ) : chartType === 'line' ? (
-              <LineChart className="w-4 h-4 text-[#3B82F6]" />
+              <LineChart className="w-4 h-4 text-[#EF4444]" />
             ) : (
-              <Activity className="w-4 h-4 text-[#3B82F6]" />
+              <Activity className="w-4 h-4 text-[#EF4444]" />
             )}
           </button>
 
           {showTypeMenu && (
-            <div className="absolute right-12 bottom-0 w-36 rounded-xl bg-[#1E2B3E] border border-white/10 shadow-2xl p-1.5 flex flex-col gap-1 z-30">
+            <div className="absolute right-12 bottom-0 w-36 rounded-xl bg-[#21191D] border border-white/10 shadow-2xl p-1.5 flex flex-col gap-1 z-30">
               {(
                 [
                   { id: 'area', label: 'منطقة', icon: Activity },
@@ -610,7 +913,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
                     }}
                     className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#2979FF] text-white'
+                        ? 'bg-[#DC2626] text-white'
                         : 'text-slate-300 hover:bg-white/10'
                     }`}
                   >

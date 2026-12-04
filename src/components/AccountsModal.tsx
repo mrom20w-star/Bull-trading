@@ -34,7 +34,7 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-3xl bg-[#1E2B3E] border border-white/10 overflow-hidden shadow-2xl">
+      <div className="w-full max-w-sm rounded-3xl bg-[#21191D] border border-white/10 overflow-hidden shadow-2xl">
         <div className="flex items-center justify-between px-4 py-3.5 border-b border-white/[0.06]">
           <button
             type="button"
@@ -103,7 +103,7 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
             className={`rounded-2xl p-3.5 border transition-all cursor-pointer flex items-center justify-between ${
               accountMode === 'demo'
                 ? 'border-[#F59E0B] bg-[#243248]'
-                : 'border-white/10 bg-[#223045] hover:border-[#F59E0B]/50'
+                : 'border-white/10 bg-[#271D22] hover:border-[#F59E0B]/50'
             }`}
           >
             <div>
@@ -125,7 +125,7 @@ export const AccountsModal: React.FC<AccountsModalProps> = ({
                   e.stopPropagation();
                   onResetDemo();
                 }}
-                className="px-3 py-1.5 rounded-lg bg-[#2979FF]/20 hover:bg-[#2979FF]/30 text-blue-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#DC2626]/20 hover:bg-[#DC2626]/30 text-red-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>تعبئة</span>
@@ -172,7 +172,7 @@ export const RealWelcomeModal: React.FC<RealWelcomeModalProps> = ({
             src="/src/assets/images/real_account_cash_stack_1796306938389.jpg"
             alt="مرحباً بك في الحساب الحقيقي"
             referrerPolicy="no-referrer"
-            className="w-48 h-36 rounded-2xl object-cover shadow-lg shadow-blue-500/10"
+            className="w-48 h-36 rounded-2xl object-cover shadow-lg shadow-red-500/10"
           />
         </div>
 
@@ -194,7 +194,7 @@ export const RealWelcomeModal: React.FC<RealWelcomeModalProps> = ({
           <button
             type="button"
             onClick={onOpenDeposit}
-            className="w-full h-11 rounded-xl bg-[#2979FF] hover:bg-[#1E6BFF] text-white text-sm font-bold transition-colors cursor-pointer shadow-lg shadow-blue-600/25"
+            className="w-full h-11 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-bold transition-colors cursor-pointer shadow-lg shadow-red-600/25"
           >
             إيداع
           </button>
@@ -203,7 +203,7 @@ export const RealWelcomeModal: React.FC<RealWelcomeModalProps> = ({
         <button
           type="button"
           onClick={onContinueDemo}
-          className="mt-4 text-xs font-semibold text-[#38BDF8] hover:underline cursor-pointer"
+          className="mt-4 text-xs font-semibold text-[#F87171] hover:underline cursor-pointer"
         >
           أو تابع مع الرصيد التجريبي
         </button>

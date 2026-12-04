@@ -67,18 +67,18 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="h-10 w-10 rounded-full bg-[#253348] hover:bg-[#2F415B] flex items-center justify-center text-slate-200 cursor-pointer"
+            className="h-10 w-10 rounded-full bg-[#253348] hover:bg-[#3D2D35] flex items-center justify-center text-slate-200 cursor-pointer"
             aria-label="إغلاق القائمة"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <div className="flex items-center bg-[#141C28] rounded-xl p-1 border border-white/[0.06] text-xs font-bold">
+          <div className="flex items-center bg-[#120E10] rounded-xl p-1 border border-white/[0.06] text-xs font-bold">
             <button
               type="button"
               onClick={() => onSwitchMode('real')}
               className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                accountMode === 'real' ? 'bg-[#2979FF] text-white' : 'text-slate-400'
+                accountMode === 'real' ? 'bg-[#DC2626] text-white' : 'text-slate-400'
               }`}
             >
               حقيقي
@@ -87,7 +87,7 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
               type="button"
               onClick={() => onSwitchMode('demo')}
               className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                accountMode === 'demo' ? 'bg-[#26354B] text-[#F59E0B]' : 'text-slate-400'
+                accountMode === 'demo' ? 'bg-[#2F2229] text-[#F59E0B]' : 'text-slate-400'
               }`}
             >
               النموذج التجريبي
@@ -97,7 +97,7 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
           <button
             type="button"
             onClick={() => onOpenSection('help')}
-            className="h-10 w-10 rounded-full bg-[#253348] hover:bg-[#2F415B] flex items-center justify-center text-slate-200 cursor-pointer"
+            className="h-10 w-10 rounded-full bg-[#253348] hover:bg-[#3D2D35] flex items-center justify-center text-slate-200 cursor-pointer"
             aria-label="الإشعارات"
           >
             <Bell className="w-4 h-4" />
@@ -137,7 +137,7 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
                 if (!user) onOpenAuth();
                 else onOpenDeposit();
               }}
-              className="h-11 rounded-xl bg-[#2979FF] hover:bg-[#1E6BFF] text-white text-sm font-bold cursor-pointer"
+              className="h-11 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-bold cursor-pointer"
             >
               {!user ? 'التسجيل' : 'إيداع'}
             </button>
@@ -147,7 +147,7 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
                 onClose();
                 onOpenWithdraw();
               }}
-              className="h-11 rounded-xl bg-[#26354B] hover:bg-[#2F415B] text-white text-sm font-bold cursor-pointer"
+              className="h-11 rounded-xl bg-[#2F2229] hover:bg-[#3D2D35] text-white text-sm font-bold cursor-pointer"
             >
               السحب
             </button>
@@ -159,10 +159,10 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-full h-12 rounded-xl bg-[#223045] hover:bg-[#2A3B55] px-4 flex items-center justify-between cursor-pointer border border-white/[0.05]"
+            className="w-full h-12 rounded-xl bg-[#271D22] hover:bg-[#33252C] px-4 flex items-center justify-between cursor-pointer border border-white/[0.05]"
           >
             <div className="flex items-center gap-3">
-              <TrendingUp className="w-5 h-5 text-[#38BDF8]" />
+              <TrendingUp className="w-5 h-5 text-[#F87171]" />
               <span className="text-sm font-bold">التداول</span>
             </div>
             <ChevronLeft className="w-4 h-4 text-slate-400" />
@@ -201,10 +201,10 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
         </div>
 
         {/* User ID & League Card */}
-        <div className="mx-4 mb-3 rounded-2xl bg-[#223045] border border-white/[0.06] divide-y divide-white/[0.05]">
+        <div className="mx-4 mb-3 rounded-2xl bg-[#271D22] border border-white/[0.06] divide-y divide-white/[0.05]">
           <div className="px-3.5 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-[#2C3E58] flex items-center justify-center text-slate-300">
+              <div className="w-9 h-9 rounded-full bg-[#33252C] flex items-center justify-center text-slate-300">
                 <User className="w-4 h-4" />
               </div>
               <div>
@@ -279,13 +279,13 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
 
         {/* Bottom Referral Card */}
         <div className="p-4 mt-2">
-          <div className="rounded-2xl bg-gradient-to-l from-[#1E3A8A] to-[#2563EB] p-3.5 flex items-center justify-between gap-3">
+          <div className="rounded-2xl bg-gradient-to-l from-[#7F1D1D] to-[#DC2626] p-3.5 flex items-center justify-between gap-3">
             <div>
               <div className="text-xs font-extrabold text-white mb-1">اكسب المال!</div>
               <button
                 type="button"
                 onClick={() => onOpenSection('invite')}
-                className="px-3.5 py-1.5 rounded-lg bg-white text-[#1D4ED8] text-xs font-bold cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg bg-white text-[#B91C1C] text-xs font-bold cursor-pointer"
               >
                 ادعُ أصدقاءك
               </button>

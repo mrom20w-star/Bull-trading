@@ -54,7 +54,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-3xl bg-[#1E2B3E] border border-white/10 overflow-hidden shadow-2xl max-h-[85vh] flex flex-col">
+      <div className="w-full max-w-md rounded-3xl bg-[#21191D] border border-white/10 overflow-hidden shadow-2xl max-h-[85vh] flex flex-col">
         <div className="flex items-center justify-between px-4 py-3.5 border-b border-white/[0.06]">
           <button
             type="button"
@@ -96,7 +96,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({
               <button
                 type="button"
                 onClick={() => setJoinedBattle(true)}
-                className="w-full h-11 rounded-xl bg-[#2979FF] hover:bg-[#1E6BFF] text-white font-bold text-sm cursor-pointer flex items-center justify-center gap-2"
+                className="w-full h-11 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-sm cursor-pointer flex items-center justify-center gap-2"
               >
                 <Swords className="w-4 h-4" />
                 <span>{joinedBattle ? 'تم الانضمام للمعركة بنجاح!' : 'انضم للمعركة الآن'}</span>
@@ -116,7 +116,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({
               <p className="text-xs text-slate-300 leading-relaxed">
                 شارك رابط الدعوة الخاص بك واحصل على مكافأة فورية عند تسجيل أصدقائك وإجراء أول إيداع.
               </p>
-              <div className="flex items-center gap-2 bg-[#141C28] rounded-xl p-2 border border-white/10">
+              <div className="flex items-center gap-2 bg-[#120E10] rounded-xl p-2 border border-white/10">
                 <input
                   readOnly
                   value={refLink}
@@ -130,7 +130,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({
                     setCopiedRef(true);
                     setTimeout(() => setCopiedRef(false), 1800);
                   }}
-                  className="px-3 py-2 rounded-lg bg-[#2979FF] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-2 rounded-lg bg-[#DC2626] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                 >
                   {copiedRef ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedRef ? 'تم النسخ' : 'نسخ'}</span>
@@ -163,7 +163,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({
                 ].map((lvl) => (
                   <div
                     key={lvl.name}
-                    className="rounded-xl bg-[#223045] p-3 flex items-center justify-between border border-white/[0.05]"
+                    className="rounded-xl bg-[#271D22] p-3 flex items-center justify-between border border-white/[0.05]"
                   >
                     <div>
                       <div className="font-extrabold text-white">{lvl.name}</div>
@@ -194,7 +194,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({
               ].map((lesson) => (
                 <div key={lesson.title} className="rounded-2xl bg-[#25354B] p-3.5 space-y-1.5">
                   <div className="flex items-center gap-2 font-bold text-white text-sm">
-                    <BookOpen className="w-4 h-4 text-blue-400" />
+                    <BookOpen className="w-4 h-4 text-red-400" />
                     <span>{lesson.title}</span>
                   </div>
                   <p className="text-slate-300 leading-relaxed">{lesson.body}</p>
@@ -222,7 +222,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({
             <div className="space-y-3 text-xs">
               <div className="rounded-2xl bg-[#25354B] p-4 space-y-2">
                 <div className="flex items-center gap-2 text-sm font-bold text-white">
-                  <HelpCircle className="w-4 h-4 text-blue-400" />
+                  <HelpCircle className="w-4 h-4 text-red-400" />
                   <span>الأسئلة الشائعة</span>
                 </div>
                 <p className="text-slate-300 leading-relaxed">
@@ -252,8 +252,8 @@ export const InfoModal: React.FC<InfoModalProps> = ({
                       onClick={() => onChangeCurrency(cur.code)}
                       className={`py-2 rounded-lg text-xs font-bold cursor-pointer ${
                         accountCurrency === cur.code
-                          ? 'bg-[#2979FF] text-white'
-                          : 'bg-[#192332] text-slate-300'
+                          ? 'bg-[#DC2626] text-white'
+                          : 'bg-[#181316] text-slate-300'
                       }`}
                     >
                       {cur.flag} {cur.code}
@@ -295,7 +295,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({
                     type="checkbox"
                     checked={item.val}
                     onChange={(e) => onUpdateSettings({ [item.key]: e.target.checked })}
-                    className="accent-[#2979FF] w-4 h-4"
+                    className="accent-[#DC2626] w-4 h-4"
                   />
                 </label>
               ))}
@@ -305,7 +305,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({
           {section === 'notifications' && (
             <div className="space-y-2.5 text-xs">
               <div className="rounded-xl bg-[#25354B] p-3.5 flex items-start gap-3">
-                <Bell className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5" />
+                <Bell className="w-4 h-4 text-[#F87171] shrink-0 mt-0.5" />
                 <div>
                   <div className="font-bold text-white">عرض خاص: مكافأة 100% على الإيداع الأول</div>
                   <div className="text-slate-400 mt-0.5">
