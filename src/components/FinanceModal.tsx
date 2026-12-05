@@ -83,14 +83,13 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
   const [payPortPhone, setPayPortPhone] = useState('');
   const [cashWalletPhone, setCashWalletPhone] = useState('01098688815');
   const [cardHolder, setCardHolder] = useState('');
-  const [cardLast4, setCardLast4] = useState('');
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [orderNumber] = useState(() => `10506${Math.floor(10000 + Math.random() * 89999)}`);
   const [payPortSeconds, setPayPortSeconds] = useState(24 * 60 + 58);
   const [bonusSeconds, setBonusSeconds] = useState(59 * 60 + 41);
 
   // Withdrawal state
-  const [withdrawMethodId, setWithdrawMethodId] = useState<string>('mastercard');
+  const [withdrawMethodId, setWithdrawMethodId] = useState<string>('mobile-wallets');
   const [showWithdrawMethodMenu, setShowWithdrawMethodMenu] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [withdrawDest, setWithdrawDest] = useState('');
@@ -156,7 +155,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
   const promoBonusLocal = promoBonusUsd > 0 ? convertCurrency(promoBonusUsd, 'USD', currency) : 0;
 
   const selectedWithdrawMethod =
-    PAYMENT_METHODS.find((m) => m.id === withdrawMethodId) || PAYMENT_METHODS[2];
+    PAYMENT_METHODS.find((m) => m.id === withdrawMethodId) || PAYMENT_METHODS[0];
 
   const accountMeta = CURRENCY_META[accountCurrency];
   const isDemoMode = accountMode === 'demo';
@@ -230,7 +229,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
           localAmount,
           applyBonus: qualifiesForBonus,
           promoCode,
-          walletPhone: payPortPhone || cardLast4 || selectedMethod.badgeText,
+          walletPhone: payPortPhone || cardHolder || selectedMethod.badgeText,
         },
       });
       setLastTx(res.transaction);
@@ -361,9 +360,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                 <div className="text-xs text-slate-500 mb-1">تأكد من أنك تحول إلى:</div>
                 <div className="inline-flex items-center gap-2 font-bold text-sm text-slate-900">
                   <span>🇪🇬</span>
-                  <span>
-                    {selectedMethod.id === 'instapay' ? 'InstaPay Egypt' : 'Mobile Wallets'}
-                  </span>
+                  <span>المحافظ الإلكترونية (فودافون · أورانج · اتصالات · وي)</span>
                 </div>
               </div>
 
@@ -893,28 +890,19 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
 
                 {!selectedMethod.supportsPayPort && (
                   <div className="space-y-2.5 text-right pt-2">
+                    <div className="rounded-xl bg-[#181316] border border-amber-500/25 p-3 text-xs text-amber-200 space-y-1">
+                      <div className="font-bold text-amber-400">الدفع عبر Binance Pay (USDT)</div>
+                      <div className="text-[11px] text-slate-300">
+                        أدخل معرف Binance Pay ID أو رقم المحفظة المرسل منها لتأكيد طلب الإيداع ومراجعته.
+                      </div>
+                    </div>
                     <input
                       type="text"
                       value={cardHolder}
                       onChange={(e) => setCardHolder(e.target.value)}
-                      placeholder={
-                        selectedMethod.category === 'crypto'
-                          ? 'عنوان المحفظة / معرف الدفع'
-                          : 'الاسم على البطاقة'
-                      }
+                      placeholder="معرف Binance Pay ID أو رقم المعاملة (اختياري)"
                       className="w-full h-11 rounded-xl bg-[#181316] border border-white/10 px-3.5 text-xs text-white focus:outline-none focus:border-[#DC2626]"
                     />
-                    {selectedMethod.category === 'card' && (
-                      <input
-                        type="text"
-                        maxLength={4}
-                        value={cardLast4}
-                        onChange={(e) => setCardLast4(e.target.value)}
-                        placeholder="آخر 4 أرقام من البطاقة (اختياري)"
-                        className="w-full h-11 rounded-xl bg-[#181316] border border-white/10 px-3.5 text-xs text-white font-mono-num focus:outline-none focus:border-[#DC2626]"
-                        dir="ltr"
-                      />
-                    )}
                   </div>
                 )}
 
@@ -1201,10 +1189,8 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                 onChange={(e) => setWithdrawDest(e.target.value)}
                 placeholder={
                   withdrawMethodId === 'mobile-wallets'
-                    ? 'رقم هاتف محفظة المستلم المستخدمة للإيداع'
-                    : selectedWithdrawMethod.category === 'crypto'
-                    ? 'عنوان المحفظة الرقمية'
-                    : 'رقم البطاقة / الحساب'
+                    ? 'رقم هاتف محفظة المستلم (فودافون / أورانج / اتصالات / وي)'
+                    : 'معرف Binance Pay ID أو عنوان محفظة USDT'
                 }
                 className="w-full h-12 rounded-xl bg-[#271D22] disabled:opacity-50 border border-white/[0.08] px-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#DC2626]"
               />

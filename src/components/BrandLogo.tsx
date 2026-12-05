@@ -87,24 +87,18 @@ export const PaymentTrustFooter: React.FC<{ dark?: boolean }> = ({ dark = true }
       }`}
       dir="ltr"
     >
-      <div className="flex items-center gap-1 opacity-80">
-        <span className="border border-current rounded px-1 py-0.5 text-[9px] font-bold">VERIFIED</span>
-        <span className="font-extrabold italic text-xs">VISA</span>
+      <div className="flex items-center gap-1.5 opacity-85">
+        <span className="w-2.5 h-2.5 rotate-45 bg-[#F0B90B] inline-block" />
+        <span className="font-extrabold text-xs">BINANCE PAY</span>
       </div>
-      <div className="flex items-center gap-1.5 opacity-80">
-        <span className="inline-flex">
-          <span className="w-3 h-3 rounded-full bg-red-500/80 inline-block" />
-          <span className="w-3 h-3 rounded-full bg-amber-400/80 -ml-1 inline-block" />
-        </span>
-        <span className="text-[10px] leading-tight">
-          Mastercard
-          <br />
-          ID Check
+      <div className="flex items-center gap-1.5 opacity-85">
+        <span className="border border-current rounded px-1.5 py-0.5 text-[9px] font-bold">
+          CASH WALLETS
         </span>
       </div>
-      <div className="flex items-center gap-1 opacity-80">
-        <span className="font-extrabold tracking-tighter text-xs">PCI</span>
-        <span className="border border-current rounded px-1 py-0.5 text-[9px]">DSS</span>
+      <div className="flex items-center gap-1 opacity-85">
+        <span className="font-extrabold tracking-tighter text-xs">SSL</span>
+        <span className="border border-current rounded px-1 py-0.5 text-[9px]">256-BIT</span>
       </div>
     </div>
   );

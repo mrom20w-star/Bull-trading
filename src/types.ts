@@ -9,7 +9,21 @@ export type AssetCategory =
   | 'etf'
   | 'stocks';
 
-export type ChartType = 'area' | 'line' | 'candles';
+export type ChartType = 'area' | 'line' | 'candles' | 'bars';
+
+export type CandleTimeframeSec = 5 | 10 | 15 | 30 | 60 | 300;
+
+export type DrawingLineType = 'horizontal' | 'vertical' | 'ray';
+
+export interface ChartDrawing {
+  id: string;
+  type: DrawingLineType;
+  price: number;
+  time: number;
+  endPrice?: number;
+  endTime?: number;
+  color: string;
+}
 
 export type Direction = 'call' | 'put';
 

@@ -223,12 +223,12 @@ export default function App() {
       }
     };
 
-    const pollTimer = setInterval(() => {
-      if (Date.now() - lastTickAtRef.current < 1500) return;
+    const fetchSnapshotFallback = () => {
       apiRequest<{
         time: number;
         onlineTraders: number;
         prices: Record<string, number>;
+        history?: TickPoint[];
       }>(`/api/market/snapshot?assetId=${encodeURIComponent(activeAsset.id)}`)
         .then((snap) => {
           lastTickAtRef.current = Date.now();
@@ -236,6 +236,9 @@ export default function App() {
           setOnlineTraders(snap.onlineTraders);
           setHistoryByAsset((prev) => {
             const updated: Record<string, TickPoint[]> = { ...prev };
+            if (snap.history && snap.history.length > 0 && (!updated[activeAsset.id] || updated[activeAsset.id].length < 5)) {
+              updated[activeAsset.id] = snap.history;
+            }
             for (const [aid, price] of Object.entries(snap.prices)) {
               const arr = updated[aid];
               if (arr) {
@@ -248,11 +251,30 @@ export default function App() {
           });
         })
         .catch(() => {});
-    }, 1200);
+    };
+
+    es.onerror = () => {
+      if (Date.now() - lastTickAtRef.current > 1000) {
+        fetchSnapshotFallback();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchSnapshotFallback();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    const pollTimer = setInterval(() => {
+      if (Date.now() - lastTickAtRef.current < 1400) return;
+      fetchSnapshotFallback();
+    }, 1000);
 
     return () => {
       es.close();
       clearInterval(pollTimer);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [showToast, activeAsset.id]);
 
@@ -628,7 +650,9 @@ export default function App() {
         <main className="flex-1 relative min-h-0 flex flex-col">
           <TradingChart
             asset={activeAsset}
+            allAssets={INITIAL_ASSETS}
             history={activeHistory}
+            historyByAsset={historyByAsset}
             openTrades={trades.filter((t) => t.status === 'open')}
             settledPopups={settledPopups}
             durationSec={durationSec}
@@ -640,6 +664,7 @@ export default function App() {
             onChangeChartType={setChartType}
             onToggleSignals={() => setShowSignals((s) => !s)}
             onOpenSidePanel={() => setRightPanelOpen(true)}
+            onSelectAsset={(asset) => setActiveAsset(asset)}
             sidePanelOpen={rightPanelOpen}
           />
 
