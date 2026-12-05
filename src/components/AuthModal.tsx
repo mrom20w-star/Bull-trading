@@ -5,6 +5,73 @@ import { apiRequest, setAuthToken } from '../lib/api';
 import { CURRENCY_LIST } from '../lib/currency';
 import type { AccountCurrency, AccountMode, Trade, Transaction, UserProfile } from '../types';
 
+const GoogleOfficialIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      fill="#EA4335"
+      d="M12 5c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.09 14.97 0 12 0 7.39 0 3.4 2.65 1.44 6.51l3.67 2.85C5.98 6.72 8.75 5 12 5z"
+    />
+    <path
+      fill="#4285F4"
+      d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.17-2 3.71-4.95 3.71-8.7z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.11 14.64A7.19 7.19 0 0 1 4.74 12c0-.91.16-1.79.37-2.64L1.44 6.51A11.97 11.97 0 0 0 0 12c0 1.94.46 3.77 1.44 5.49l3.67-2.85z"
+    />
+    <path
+      fill="#34A853"
+      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.71-2.88c-1.08.72-2.45 1.16-4.22 1.16-3.25 0-6.02-1.72-6.89-4.73l-3.67 2.85C3.4 21.35 7.39 24 12 24z"
+    />
+  </svg>
+);
+
+const GmailOfficialIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="#4285F4" d="M22 6.5V18c0 1.1-.9 2-2 2h-2.5V10.5L12 14.7 6.5 10.5V20H4c-1.1 0-2-.9-2-2V6.5C2 5.1 3.5 4.3 4.7 5.1L12 10.6l7.3-5.5C20.5 4.3 22 5.1 22 6.5z" />
+    <path fill="#34A853" d="M17.5 10.5V20H20c1.1 0 2-.9 2-2V6.5l-4.5 4z" />
+    <path fill="#FBBC05" d="M2 6.5V18c0 1.1.9 2 2 2h2.5v-9.5L2 6.5z" />
+    <path fill="#EA4335" d="M12 14.7l10-8.2c0-1.4-1.5-2.2-2.7-1.4L12 10.6 4.7 5.1C3.5 4.3 2 5.1 2 6.5l10 8.2z" />
+  </svg>
+);
+
+const FacebookOfficialIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      fill="#1877F2"
+      d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
+    />
+    <path
+      fill="#FFFFFF"
+      d="M16.671 15.543l.532-3.47h-3.328v-2.25c0-.949.465-1.874 1.956-1.874h1.514V4.996s-1.374-.235-2.686-.235c-2.741 0-4.533 1.662-4.533 4.669v2.643H7.078v3.47h3.047v8.385a12.1 12.1 0 0 0 3.75 0v-8.385h2.796z"
+    />
+  </svg>
+);
+
+const TelegramOfficialIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
+  <svg className={className} viewBox="0 0 240 240" aria-hidden="true">
+    <defs>
+      <linearGradient id="tgOfficialGrad" x1="120" y1="0" x2="120" y2="240" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#2AABEE" />
+        <stop offset="100%" stopColor="#229ED9" />
+      </linearGradient>
+    </defs>
+    <circle cx="120" cy="120" r="120" fill="url(#tgOfficialGrad)" />
+    <path
+      fill="#C8DAEA"
+      d="M98 175c-3.888 0-3.227-1.468-4.568-5.17L82 132.207 170 80"
+    />
+    <path
+      fill="#A9C9DD"
+      d="M98 175c3 0 4.325-1.372 6-3l16-15.558-19.958-12.035"
+    />
+    <path
+      fill="#FFFFFF"
+      d="M100.04 144.41l48.36 35.729c5.519 3.045 9.501 1.468 10.876-5.123l19.685-92.763c2.015-8.08-3.08-11.746-8.36-9.349l-115.59 44.571c-7.89 3.165-7.843 7.567-1.438 9.528l29.663 9.259 68.673-43.325c3.242-1.966 6.218-.91 3.776 1.258"
+    />
+  </svg>
+);
+
 interface SavedGmailAccount {
   email: string;
   name: string;
@@ -307,24 +374,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <div className="bg-white text-slate-900 rounded-2xl p-4 shadow-2xl space-y-3 mb-4">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2.5">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#EA4335"
-                    d="M12 5c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.09 14.97 0 12 0 7.39 0 3.4 2.65 1.44 6.51l3.67 2.85C5.98 6.72 8.75 5 12 5z"
-                  />
-                  <path
-                    fill="#4285F4"
-                    d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.17-2 3.71-4.95 3.71-8.7z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.11 14.64A7.19 7.19 0 0 1 4.74 12c0-.91.16-1.79.37-2.64L1.44 6.51A11.97 11.97 0 0 0 0 12c0 1.94.46 3.77 1.44 5.49l3.67-2.85z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.71-2.88c-1.08.72-2.45 1.16-4.22 1.16-3.25 0-6.02-1.72-6.89-4.73l-3.67 2.85C3.4 21.35 7.39 24 12 24z"
-                  />
-                </svg>
+                <GoogleOfficialIcon className="w-6 h-6" />
                 <div>
                   <div className="text-sm font-extrabold text-slate-900">اختيار حساب Gmail</div>
                   <div className="text-[11px] text-slate-500">اضغط على أي حساب لفتح المنصة فوراً</div>
@@ -461,24 +511,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               onClick={openGmailChooser}
               className="w-full h-12 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-sm flex items-center justify-between px-4 transition-colors cursor-pointer shadow-md"
             >
-              <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#EA4335"
-                  d="M12 5c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.09 14.97 0 12 0 7.39 0 3.4 2.65 1.44 6.51l3.67 2.85C5.98 6.72 8.75 5 12 5z"
-                />
-                <path
-                  fill="#4285F4"
-                  d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.17-2 3.71-4.95 3.71-8.7z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.11 14.64A7.19 7.19 0 0 1 4.74 12c0-.91.16-1.79.37-2.64L1.44 6.51A11.97 11.97 0 0 0 0 12c0 1.94.46 3.77 1.44 5.49l3.67-2.85z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.71-2.88c-1.08.72-2.45 1.16-4.22 1.16-3.25 0-6.02-1.72-6.89-4.73l-3.67 2.85C3.4 21.35 7.39 24 12 24z"
-                />
-              </svg>
+              <GoogleOfficialIcon className="w-5 h-5" />
               <span>
                 {savedGmails.length > 0
                   ? 'اختر حساب Gmail وافتح المنصة فوراً'
@@ -541,9 +574,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="button"
               onClick={openGmailChooser}
-              className="absolute left-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-red-300 cursor-pointer"
+              className="absolute left-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-[10px] font-bold text-slate-800 flex items-center gap-1 cursor-pointer shadow-sm"
             >
-              قائمة Gmail
+              <GmailOfficialIcon className="w-3.5 h-3.5" />
+              <span>Gmail</span>
             </button>
             <datalist id="bull-saved-gmail-list">
               {savedGmails.map((g) => (
@@ -654,17 +688,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </button>
         </form>
 
-        {/* Other Social Buttons */}
+        {/* Other Social Buttons with Official Brand Logos */}
         <div className="mt-5 grid grid-cols-2 gap-2.5">
           <button
             type="button"
             disabled={loading}
             onClick={() => void handleSocial('facebook')}
-            className="h-11 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="h-12 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-xs flex items-center justify-center gap-2.5 transition-colors cursor-pointer shadow-md"
           >
-            <span className="w-5 h-5 rounded-full bg-white text-[#1877F2] flex items-center justify-center font-extrabold text-xs">
-              f
-            </span>
+            <FacebookOfficialIcon className="w-6 h-6 shrink-0" />
             <span>Facebook</span>
           </button>
 
@@ -672,11 +704,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             type="button"
             disabled={loading}
             onClick={() => void handleSocial('telegram')}
-            className="h-11 rounded-xl bg-[#2AABEE] hover:bg-[#229ED9] text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="h-12 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-xs flex items-center justify-center gap-2.5 transition-colors cursor-pointer shadow-md"
           >
-            <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center font-bold text-[10px]">
-              ✈
-            </span>
+            <TelegramOfficialIcon className="w-6 h-6 shrink-0" />
             <span>Telegram</span>
           </button>
         </div>
