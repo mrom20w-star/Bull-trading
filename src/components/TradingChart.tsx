@@ -138,6 +138,27 @@ function drawRoundRect(
   ctx.closePath();
 }
 
+function drawArrowTriangle(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  dir: 'up' | 'down',
+  size = 4
+): void {
+  ctx.beginPath();
+  if (dir === 'up') {
+    ctx.moveTo(cx, cy - size);
+    ctx.lineTo(cx + size, cy + size * 0.75);
+    ctx.lineTo(cx - size, cy + size * 0.75);
+  } else {
+    ctx.moveTo(cx, cy + size);
+    ctx.lineTo(cx + size, cy - size * 0.75);
+    ctx.lineTo(cx - size, cy - size * 0.75);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
 export type SignalStrength = 'strong_buy' | 'buy' | 'neutral' | 'sell' | 'strong_sell';
 
 export function analyzeTechnicalSignal(points: TickPoint[]): {
@@ -285,6 +306,8 @@ export const TradingChart: React.FC<TradingChartProps> = ({
   // Live Signals Popover (especially helpful on iPhone)
   const [signalsSheetOpen, setSignalsSheetOpen] = useState(false);
 
+  const [chartSize, setChartSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+
   const dragStateRef = useRef<{ active: boolean; startX: number; startPan: number }>({
     active: false,
     startX: 0,
@@ -294,6 +317,27 @@ export const TradingChart: React.FC<TradingChartProps> = ({
   useEffect(() => {
     const id = setInterval(() => setNowMs(Date.now()), 200);
     return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const syncSize = () => {
+      setChartSize({ w: el.clientWidth, h: el.clientHeight });
+    };
+    syncSize();
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(syncSize);
+      ro.observe(el);
+    }
+    window.addEventListener('resize', syncSize);
+    window.addEventListener('orientationchange', syncSize);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', syncSize);
+      window.removeEventListener('orientationchange', syncSize);
+    };
   }, []);
 
   // Ensure chart always has at least a baseline points array even before first snapshot arrives on slow iOS networks
@@ -728,13 +772,30 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Ensure at least one visible signal arrow appears on screen (fixes iPhone "missing signals" when no crossover occurred in 65s)
+      // Ensure visible Up (▲) & Down (▼) signal arrows always appear across the chart on iPhone & Android
       const visibleCrossovers = techAnalysis.crossovers.filter(
         (c) => c.time >= leftTime && c.time <= rightTime
       );
+      const swingMarkers: Array<{ time: number; price: number; type: 'call' | 'put' }> = [];
+      if (visibleCrossovers.length < 2 && pointsToScale.length >= 10) {
+        const stride = Math.max(4, Math.floor(pointsToScale.length / 4));
+        for (let idx = stride; idx < pointsToScale.length - 2; idx += stride) {
+          const prevP = pointsToScale[idx - 2].price;
+          const currP = pointsToScale[idx].price;
+          const nextP = pointsToScale[Math.min(pointsToScale.length - 1, idx + 2)].price;
+          if (currP <= prevP && currP <= nextP) {
+            swingMarkers.push({ time: pointsToScale[idx].time, price: currP, type: 'call' });
+          } else if (currP >= prevP && currP >= nextP) {
+            swingMarkers.push({ time: pointsToScale[idx].time, price: currP, type: 'put' });
+          }
+        }
+      }
+
       const signalMarkers =
         visibleCrossovers.length > 0
           ? visibleCrossovers
+          : swingMarkers.length > 0
+          ? swingMarkers.slice(-4)
           : pointsToScale.length >= 4
           ? [
               {
@@ -751,24 +812,27 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       for (const cross of signalMarkers) {
         const cx = timeToX(cross.time);
         const cy = priceToY(cross.price);
-        if (cx < padLeft + 10 || cx > width - padRight - 10) continue;
+        if (cx < padLeft + 14 || cx > width - padRight - 14) continue;
 
         const isCall = cross.type === 'call';
         const badgeColor = isCall ? '#10B981' : '#EF4444';
         const offsetY = Math.max(
-          padTop + 14,
-          Math.min(height - padBottom - 14, isCall ? cy + 20 : cy - 20)
+          padTop + 16,
+          Math.min(height - padBottom - 16, isCall ? cy + 20 : cy - 20)
         );
 
         ctx.fillStyle = badgeColor;
-        drawRoundRect(ctx, cx - 22, offsetY - 9, 44, 18, 5);
+        drawRoundRect(ctx, cx - 23, offsetY - 9.5, 46, 19, 5);
         ctx.fill();
 
+        // Crisp vector up/down arrow inside badge (never depends on Unicode glyph support on iOS)
         ctx.fillStyle = '#FFFFFF';
+        drawArrowTriangle(ctx, cx + 13, offsetY, isCall ? 'up' : 'down', 3.4);
+
         ctx.font = "700 9px 'Cairo', sans-serif";
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(isCall ? '▲ شراء' : '▼ بيع', cx, offsetY + 0.5);
+        ctx.fillText(isCall ? 'شراء' : 'بيع', cx - 5, offsetY + 0.5);
       }
       ctx.restore();
     }
@@ -804,7 +868,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     ctx.restore();
 
     // 5. Current Price Pill + Stacked Payout Return Badges (matching Video 1)
-    const pillW = isNarrow ? 66 : 76;
+    const pillW = isNarrow ? 70 : 80;
     const pillH = 22;
     const pillX = 5;
     const pillY = Math.max(
@@ -829,13 +893,20 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     ctx.fillStyle = '#DC2626';
     drawRoundRect(ctx, pillX, pillY, pillW, pillH, 6);
     ctx.fill();
+    const prevTickPrice =
+      effectiveHistory.length >= 2
+        ? effectiveHistory[effectiveHistory.length - 2].price
+        : latestPrice;
+    const tickUp = latestPrice >= prevTickPrice;
+    ctx.fillStyle = tickUp ? '#4ADE80' : '#FCA5A5';
+    drawArrowTriangle(ctx, pillX + pillW - 8, pillY + pillH / 2, tickUp ? 'up' : 'down', 3.2);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = `700 ${isNarrow ? 10 : 11}px 'IBM Plex Mono', monospace`;
+    ctx.font = `700 ${isNarrow ? 9.5 : 10.5}px 'IBM Plex Mono', monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(
       latestPrice.toFixed(asset.decimals),
-      pillX + pillW / 2,
+      pillX + (pillW - 10) / 2,
       pillY + pillH / 2 + 0.5
     );
     ctx.restore();
@@ -1007,6 +1078,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
     candleTimeframeSec,
     showTimer,
     drawings,
+    chartSize,
   ]);
 
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
@@ -1066,7 +1138,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
-      className="relative flex-1 w-full h-full overflow-hidden touch-none cursor-grab active:cursor-grabbing select-none"
+      className="relative flex-1 w-full h-full min-h-[180px] overflow-hidden touch-none cursor-grab active:cursor-grabbing select-none"
     >
       <canvas ref={canvasRef} className="block w-full h-full" />
 

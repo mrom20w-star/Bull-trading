@@ -267,9 +267,9 @@ export default function App() {
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     const pollTimer = setInterval(() => {
-      if (Date.now() - lastTickAtRef.current < 1400) return;
+      if (Date.now() - lastTickAtRef.current < 950) return;
       fetchSnapshotFallback();
-    }, 1000);
+    }, 850);
 
     return () => {
       es.close();
@@ -609,7 +609,7 @@ export default function App() {
   );
 
   return (
-    <div className="h-dvh w-screen bg-[#181316] text-white flex overflow-hidden">
+    <div className="app-viewport bg-[#181316] text-white flex overflow-hidden">
       {showSplash && <SplashLoader onFinish={() => setShowSplash(false)} />}
 
       {/* Main Trading Terminal Column */}
@@ -647,7 +647,7 @@ export default function App() {
         />
 
         {/* Central Interactive Live Chart */}
-        <main className="flex-1 relative min-h-0 flex flex-col">
+        <main className="flex-1 relative min-h-[200px] flex flex-col">
           <TradingChart
             asset={activeAsset}
             allAssets={INITIAL_ASSETS}

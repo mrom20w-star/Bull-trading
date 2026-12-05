@@ -674,7 +674,7 @@ export const INITIAL_ASSETS: Asset[] = [
 export const PAYMENT_METHODS: PaymentMethod[] = [
   {
     id: 'mobile-wallets',
-    nameAr: 'المحافظ الإلكترونية (كاش)',
+    nameAr: 'محافظ إلكترونية',
     subtitleAr: 'فودافون كاش · أورانج كاش · اتصالات كاش · وي باي',
     category: 'wallet',
     minUsd: 10,

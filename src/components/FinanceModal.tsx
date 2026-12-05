@@ -360,7 +360,7 @@ export const FinanceModal: React.FC<FinanceModalProps> = ({
                 <div className="text-xs text-slate-500 mb-1">تأكد من أنك تحول إلى:</div>
                 <div className="inline-flex items-center gap-2 font-bold text-sm text-slate-900">
                   <span>🇪🇬</span>
-                  <span>المحافظ الإلكترونية (فودافون · أورانج · اتصالات · وي)</span>
+                  <span>محافظ إلكترونية (فودافون · أورانج · اتصالات · وي)</span>
                 </div>
               </div>
 

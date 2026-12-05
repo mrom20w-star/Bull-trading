@@ -77,7 +77,7 @@ export const TradeControls: React.FC<TradeControlsProps> = ({
   };
 
   return (
-    <div className="relative z-20 bg-[#181316] border-t border-white/[0.06] px-3 pt-2.5 pb-3 select-none">
+    <div className="relative z-20 bg-[#181316] border-t border-white/[0.06] px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none shrink-0">
       {/* Duration Picker Popover */}
       {openPicker === 'duration' && (
         <div className="absolute bottom-full right-3 left-3 mb-2 rounded-2xl bg-[#21191D] border border-white/10 p-3 shadow-2xl z-30">

@@ -309,7 +309,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({
                 <div>
                   <div className="font-bold text-white">عرض خاص: مكافأة 100% على الإيداع الأول</div>
                   <div className="text-slate-400 mt-0.5">
-                    ضاعف رصيدك الحقيقي عند إيداع 1,100 EGP أو أكثر عبر المحافظ الإلكترونية أو InstaPay.
+                    ضاعف رصيدك الحقيقي عند إيداع 1,100 EGP أو أكثر عبر محافظ إلكترونية أو Binance Pay.
                   </div>
                 </div>
               </div>
